@@ -1,52 +1,52 @@
-# `legitbiz[research]` // `doxxx`
+# legitbiz[research] // doxxx
 
 ```text
-     _                  
-  __| | _____  ____  __ 
- / _` |/ _ \ \/ /\ \/ / 
-| (_| | (_) >  <  >  <  
- \__,_|\___/_/\_\/_/\_\ 
-                        
+   | |
+  __| | ___   _  _   _  _   _  _ 
+ / _` |/ _ \ \ \/ / \ \/ / \ \/ /
+| (_| | (_) | >  <   >  <   >  < 
+ \__,_|\___/ /_/\_\ /_/\_\ /_/\_\
+
 [ deterministic osint // username & email reconnaissance // v1.0 ]
 ```
 
 > **"the real world is built out of leaks, leftovers, and reused handles. every platform wants you to pay for a dashboard to see what is already sitting in plain sight."**
 
-`doxxx` is a zero-bloat, terminal-native reconnaissance suite built for high-signal username enumeration, multi-step email probing, and link-in-bio pivot intelligence across 25+ creator platforms and hundreds of web services. 
+`doxxx` is a zero-bloat, terminal-native reconnaissance suite built for high-signal username enumeration, multi-step email probing, and link-in-bio pivot intelligence across 25+ creator platforms and hundreds of web services.
 
 no api keys. no subscription dashboards. no cloud telemetry. just local execution on your own metal.
 
 ---
 
-### `$ cat ./architecture.txt`
+### Architecture
 
 most osint tools drown you in false positives because they rely on naive http status codes. `doxxx` runs deterministic, module-specific fingerprinting across **67+ dedicated creator and service modules** to verify target presence and extract raw profile metadata directly from the source.
 
-* **`[01 // username_recon]`** — deterministic availability checks and metadata extraction (display names, avatars, publication urls) across creator platforms (onlyfans, ghost, fanfix) and mainstream infrastructure.
-* **`[02 // email_osint]`** — multi-step email probing and domain-level verification to map digital footprints without alerting targets.
-* **`[03 // pivot_intelligence]`** — link-in-bio extraction and cross-platform social graph correlation to turn a single handle into a mapped identity tree.
-* **`[04 // modular_core]`** — clean, extensible plugin architecture designed for rapid module authoring and headless bash pipeline integration.
+* **[01 // username_recon]** - deterministic availability checks and metadata extraction (display names, avatars, publication urls) across creator platforms (onlyfans, ghost, fanfix) and mainstream infrastructure.
+* **[02 // email_osint]** - multi-step email probing and domain-level verification to map digital footprints without alerting targets.
+* **[03 // pivot_intelligence]** - link-in-bio extraction and cross-platform social graph correlation to turn a single handle into a mapped identity tree.
+* **[04 // modular_core]** - clean, extensible plugin architecture designed for rapid module authoring and headless bash pipeline integration.
 
 ---
 
-### `$ ./install.sh`
+### Installation
 
-#### `[ option a // automated install script ]`
+#### Option A: Automated Install Script
 clones the repo, isolates dependencies in `.venv`, and links a `doxxx` wrapper into `~/.local/bin` so you can run it globally from any directory.
 
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/research-legitbiz/doxxx/main/install.sh](https://raw.githubusercontent.com/research-legitbiz/doxxx/main/install.sh) | bash
+curl -fsSL https://raw.githubusercontent.com/research-legitbiz/doxxx/main/install.sh | bash
 ```
 
 *(or inspect it first like a paranoid adult:)*
 ```bash
-git clone [https://github.com/research-legitbiz/doxxx.git](https://github.com/research-legitbiz/doxxx.git) && cd doxxx
+git clone https://github.com/research-legitbiz/doxxx.git && cd doxxx
 chmod +x install.sh && ./install.sh
 ```
 
-#### `[ option b // manual editable install ]`
+#### Option B: Manual Editable Install
 ```bash
-git clone [https://github.com/research-legitbiz/doxxx.git](https://github.com/research-legitbiz/doxxx.git)
+git clone https://github.com/research-legitbiz/doxxx.git
 cd doxxx
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
@@ -54,35 +54,44 @@ pip install -e .
 
 ---
 
-### `$ python -m doxx --help`
+### Usage & CLI Options
 
 ```text
-usage: doxx [-h] [-u USERNAME | -e EMAIL | -uf USERNAME_FILE |
-             -ef EMAIL_FILE] [-c CATEGORY [CATEGORY ...]]
-             [-m MODULE [MODULE ...]] [-lu] [-le] [--list-email-domains]
+usage: doxx [-h] [-u USERNAME] [-e EMAIL] [-uf USERNAME_FILE] [-ef EMAIL_FILE]
+            [-c CATEGORY] [-m MODULE [MODULE ...]] [-lu] [-le] [--list-email-domains]
 
-optional arguments:
+deterministic osint // username & email reconnaissance suite
+
+options:
   -h, --help            show this help message and exit
-  -u USERNAME           check a single username
-  -e EMAIL              check a single email
-  -uf USERNAME_FILE     check usernames from a file (one per line)
-  -ef EMAIL_FILE        check emails from a file (one per line)
-  -c CATEGORY           specify category to scan (e.g., social, email)
-  -m MODULE             specify module to use (e.g., onlyfans, ghost)
-  -lu                   list all available modules
-  -le                   list all available email domains
-  --list-email-domains  list all email domains (same as -le)
+  -u USERNAME, --username USERNAME
+                        target handle to enumerate
+  -e EMAIL, --email EMAIL
+                        target email address to verify/probe
+  -uf USERNAME_FILE, --username-file USERNAME_FILE
+                        file containing list of target usernames
+  -ef EMAIL_FILE, --email-file EMAIL_FILE
+                        file containing list of target emails
+  -c CATEGORY, --category CATEGORY
+                        filter modules by category (creator, social, email, infrastructure)
+  -m MODULE [MODULE ...], --module MODULE [MODULE ...]
+                        run specific module(s) by name
+  -lu, --list-username-modules
+                        list all available username enumeration modules
+  -le, --list-email-modules
+                        list all available email enumeration modules
+  --list-email-domains  list supported email domains for domain-level verification
 ```
 
 ---
 
-### `$ ./examples.sh`
+### Examples
 
 ```bash
 # [1] single-target creator reconnaissance
 python -m doxx -u onlyfans_user
 
-# [2] isolate specific modules for high-speed surgical checks
+# [2] targeted multi-module lookup
 python -m doxx -u target_handle -m onlyfans ghost
 
 # [3] batch-enumerate a target list from disk
@@ -100,7 +109,7 @@ python -m doxx -lu && python -m doxx --list-email-domains
 
 ---
 
-### `$ ttyrec --session doxxx_demo.tty`
+### Terminal Session Preview
 
 ```text
 $ python -m doxx -u onlyfans_user
@@ -108,8 +117,8 @@ $ python -m doxx -u onlyfans_user
 [*] querying module: [onlyfans] -> target: "onlyfans_user"
 [!] MATCH CONFIRMED (available: no)
     ├── name     :: Example Creator
-    ├── avatar   :: [https://onlyfans.com/avatar.jpg](https://onlyfans.com/avatar.jpg)
-    └── profile  :: [https://onlyfans.com/onlyfans_user](https://onlyfans.com/onlyfans_user)
+    ├── avatar   :: https://onlyfans.com/avatar.jpg
+    └── profile  :: https://onlyfans.com/onlyfans_user
 
 $ python -m doxx -u ghost_user
 [*] querying module: [ghost] -> target: "ghost_user"
@@ -120,14 +129,6 @@ $ python -m doxx -u ghost_user
 
 ---
 
-### `$ cat ./opsec_notice.txt`
+### OpSec Notice
 
-`doxxx` is engineered strictly for ethical intelligence gathering, defensive attack-surface auditing, and authorized security research. all queries execute directly from your local machine—route your traffic through torsocks, wireguard, or an isolated exit node if operational security requires it.
-
-you own the hardware. you own the packets.
-
----
-
-```text
-[ legit{biz} // research.legitbiz.xyz // [github.com/research-legitbiz](https://github.com/research-legitbiz) ]
-```
+`doxxx` is engineered strictly for ethical intelligence gathering, threat research, and authorized digital footprinting. respect local privacy laws and platform terms of service.
