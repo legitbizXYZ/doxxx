@@ -1,0 +1,110 @@
+name: Publish to PyPI & GitHub Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Verify version, test & build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify version parity
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          uv run --no-project python - <<'PY'
+          import json, os, tomllib
+
+          with open("pyproject.toml", "rb") as f:
+              pyproject_ver = tomllib.load(f)["project"]["version"]
+
+          with open("doxxx/version.json", "r", encoding="utf-8") as f:
+              json_ver = json.load(f)["version"]
+
+          assert pyproject_ver == json_ver, (
+              f"Version mismatch: pyproject.toml={pyproject_ver!r} vs doxxx/version.json={json_ver!r}"
+          )
+
+          tag = os.environ.get("RELEASE_TAG", "")
+          if tag:
+              tag_ver = tag.lstrip("v")
+              assert tag_ver == pyproject_ver, (
+                  f"Release tag mismatch: tag={tag!r} vs pyproject.toml={pyproject_ver!r}"
+              )
+
+          print(f"Verified version: {pyproject_ver}")
+          PY
+
+      - name: Run test suite
+        run: |
+          uv venv
+          uv pip install ".[dev]"
+          uv run pytest -q
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Validate distributions with twine
+        run: uvx twine check dist/*
+
+      - name: Upload dist artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: build-and-test
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Download dist artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI (Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  attach-release-assets:
+    name: Attach dist assets to GitHub Release
+    needs: build-and-test
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download dist artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Upload wheel and sdist to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/* --clobber
