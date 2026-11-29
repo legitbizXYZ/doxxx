@@ -1,6 +1,7 @@
 # doxxx
 
 [![tests](https://github.com/legitbizXYZ/doxxx/actions/workflows/tests-push.yml/badge.svg)](https://github.com/legitbizXYZ/doxxx/actions/workflows/tests-push.yml)
+[![pypi](https://img.shields.io/pypi/v/doxxx?color=10b981&labelColor=050505)](https://pypi.org/project/doxxx/)
 ![python](https://img.shields.io/badge/python-3.10%2B-050505?logo=python&logoColor=10b981)
 ![license](https://img.shields.io/badge/license-MIT-050505)
 [![legit{biz}](https://img.shields.io/badge/legit%7Bbiz%7D-%E2%80%94research-10b981?labelColor=050505)](https://research.legitbiz.xyz)
@@ -25,11 +26,16 @@
 ## Install
 
 ```bash
-# uv / pipx (recommended)
-uv tool install git+https://github.com/legitbizXYZ/doxxx
+# PyPI (recommended)
+pip install doxxx
+uv tool install doxxx
 
-# with MCP server support
-pip install "git+https://github.com/legitbizXYZ/doxxx#egg=doxxx[mcp]"
+# with MCP server or PDF export support
+pip install "doxxx[mcp]"
+pip install "doxxx[pdf]"
+
+# from source (latest main)
+uv tool install git+https://github.com/legitbizXYZ/doxxx
 
 # Nix (ephemeral run)
 nix run github:legitbizXYZ/doxxx/main -- --help
