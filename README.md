@@ -16,6 +16,8 @@
 
 no api keys. no subscription dashboards. no cloud telemetry. just local execution on your own metal.
 
+![doxxx live OSINT demo](docs/assets/demo.gif)
+
 ---
 
 ### Architecture
