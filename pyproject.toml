@@ -3,13 +3,16 @@ requires = ["flit_core >=3.2,<4"]
 build-backend = "flit_core.buildapi"
 
 [project]
-name = "doxx"
+name = "doxxx"
 version = "1.5.2.5"
 description = "Advanced OSINT suite for email and username reconnaissance with rich profile metadata and cross-scan analysis"
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [
   {name = "Kaif", email = "kaifcodec@gmail.com"}
+]
+maintainers = [
+  {name = "legit{biz} —research", email = "research@legitbiz.xyz"}
 ]
 
 dependencies = [
@@ -29,14 +32,17 @@ pdf = ["reportlab>=4.0.0", "pillow>=10.0.0", "svglib>=1.5.0"]
 mcp = ["mcp>=1.2.0,<2"]
 
 [project.urls]
-Homepage = "https://github.com/NPCmillionaire/doxx"
+Homepage = "https://research.legitbiz.xyz"
+Source = "https://github.com/legitbizXYZ/doxxx"
+Issues = "https://github.com/legitbizXYZ/doxxx/issues"
 
 [project.scripts]
-doxx = "doxx.__main__:main"
-doxx-mcp = "doxx.mcp.server:main"
+doxxx = "doxxx.__main__:main"
+doxxx-mcp = "doxxx.mcp.server:main"
+doxxx-track = "doxxx.track.cli:main"
 
 [tool.flit.module]
-name = "doxx"
+name = "doxxx"
 
 [tool.flit.sdist]
 exclude = [
