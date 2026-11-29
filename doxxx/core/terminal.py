@@ -35,8 +35,8 @@ def rich_safe(value: object) -> str:
 
 
 def scanning_description(target: object, site: object | None = None) -> str:
-    """Progress-bar description. The cyan style is ours; the words are not."""
+    """Progress-bar description. The Research Noir markup is ours; the words are not."""
     label = rich_safe(target)
     if site is None:
-        return f"[cyan]Scanning {label}..."
-    return f"[cyan]Scanning {label}... ({rich_safe(site)})"
+        return f"[#10b981]scanning[/#10b981] [#e4e4e7]{label}[/#e4e4e7]"
+    return f"[#10b981]scanning[/#10b981] [#e4e4e7]{label}[/#e4e4e7] [#71717a]· {rich_safe(site)}[/#71717a]"

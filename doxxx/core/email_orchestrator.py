@@ -4,8 +4,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Callable, Dict, List, Optional, Set, Union
 
-from colorama import Fore, Style
-
+from doxxx.cli.theme import make_scan_progress, print_category_header
 from doxxx.core.helpers import (
     ScanConfig,
     find_category,
@@ -20,7 +19,6 @@ from doxxx.core.helpers import (
 from doxxx.core import limits
 from doxxx.core.result import Result
 from doxxx.core.terminal import scanning_description
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, MofNCompleteColumn
 
 # Monkey-patch httpx clients to automatically use proxies for email scans
 _original_async_client_init = httpx.AsyncClient.__init__
@@ -137,15 +135,9 @@ async def _run_batch(
         display_cat = cat.capitalize()
         category_map.setdefault(display_cat, []).append(module)
 
-    with Progress(
-        SpinnerColumn(),
-        TextColumn("[progress.description]{task.description}"),
-        BarColumn(),
-        MofNCompleteColumn(),
-        TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
-        transient=True,
-    ) as progress:
-        task_id = progress.add_task(scanning_description(email), total=len(modules))
+    with make_scan_progress(transient=True) as progress:
+        task_id = progress.add_task(scanning_description(email), total=len(modules), hits=0)
+        hits = 0
 
         def on_start_cb(site: str):
             progress.update(task_id, description=scanning_description(email, site))
@@ -176,22 +168,21 @@ async def _run_batch(
 
             if configs.show_all:
                 if cat_name not in printed_cats:
-                    print(
-                        f"\n{Fore.MAGENTA}== {cat_name.upper()} SITES =={Style.RESET_ALL}"
-                    )
+                    print_category_header(cat_name, console=progress.console)
                     printed_cats.add(cat_name)
 
             for coro in asyncio.as_completed(tasks):
                 result = await coro
+                if result.is_found():
+                    hits += 1
+                    progress.update(task_id, hits=hits)
                 if configs.show_all or result.is_visible(configs):
                     cat = result.category or cat_name
                     if cat not in printed_cats:
-                        print(
-                            f"\n{Fore.MAGENTA}== {cat.upper()} SITES =={Style.RESET_ALL}"
-                        )
+                        print_category_header(cat, console=progress.console)
                         printed_cats.add(cat)
 
-                result.show(configs)
+                result.show(configs, console=progress.console)
                 results.append(result)
 
     return results
@@ -224,7 +215,7 @@ async def _run_email_category_batch_async(
     printed_cats = set()
 
     if configs.show_all:
-        print(f"\n{Fore.MAGENTA}== {cat_name.upper()} SITES =={Style.RESET_ALL}")
+        print_category_header(cat_name)
         printed_cats.add(cat_name)
 
     return await _run_batch(
@@ -261,19 +252,13 @@ async def _run_email_full_batch_async(email: str, configs: ScanConfig) -> List[R
         total_tasks += len(modules)
 
     # 2. Await tasks category by category to stream grouped output
-    with Progress(
-        SpinnerColumn(),
-        TextColumn("[progress.description]{task.description}"),
-        BarColumn(),
-        MofNCompleteColumn(),
-        TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
-        transient=True,
-    ) as progress:
-        task_id = progress.add_task(scanning_description(email), total=total_tasks)
+    with make_scan_progress(transient=True) as progress:
+        task_id = progress.add_task(scanning_description(email), total=total_tasks, hits=0)
+        hits = 0
 
         def on_start_cb(site: str):
             progress.update(task_id, description=scanning_description(email, site))
-            
+
         spawned_category_tasks = []
         for display_name, modules in category_modules:
             tasks = []
@@ -291,27 +276,28 @@ async def _run_email_full_batch_async(email: str, configs: ScanConfig) -> List[R
                 t.add_done_callback(lambda t: progress.advance(task_id))
                 tasks.append(t)
             spawned_category_tasks.append((display_name, tasks))
-                
+
         for display_name, tasks in spawned_category_tasks:
             if not tasks:
                 continue
-                
+
             if configs.show_all:
                 if display_name not in printed_cats:
-                    print(f"\n{Fore.MAGENTA}== {display_name.upper()} SITES =={Style.RESET_ALL}")
+                    print_category_header(display_name, console=progress.console)
                     printed_cats.add(display_name)
-                
+
             for coro in asyncio.as_completed(tasks):
                 result = await coro
+                if result.is_found():
+                    hits += 1
+                    progress.update(task_id, hits=hits)
                 if configs.show_all or result.is_visible(configs):
                     cat = result.category or display_name
                     if cat not in printed_cats:
-                        print(
-                            f"\n{Fore.MAGENTA}== {cat.upper()} SITES =={Style.RESET_ALL}"
-                        )
+                        print_category_header(cat, console=progress.console)
                         printed_cats.add(cat)
 
-                result.show(configs)
+                result.show(configs, console=progress.console)
                 all_results.append(result)
 
     return all_results

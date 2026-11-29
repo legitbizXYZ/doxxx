@@ -2,8 +2,7 @@
 
 from typing import Sequence
 
-from colorama import Fore, Style
-
+from doxxx.cli.theme import AMBER, DIM, EMERALD, FG, MUTED, print_callout, print_status_line
 from doxxx.core.result import Result, Status
 
 _BLOCKED_KEYWORDS = (
@@ -17,7 +16,6 @@ _BLOCKED_KEYWORDS = (
     "connection closed",
     "rate limit",
 )
-
 
 
 def print_web_app_tip() -> None:
@@ -38,31 +36,22 @@ def print_proxy_tip(results: Sequence[Result], has_proxy: bool = False) -> None:
     )
 
     if blocked_count > 0:
-        Y = Fore.YELLOW
-        G = Fore.GREEN
-        C = Fore.CYAN
-        B = Style.BRIGHT
-        RESET = Style.RESET_ALL
-
-        print(
-            f"\n{Y}{B}[!] {blocked_count} site(s) were unreachable{RESET} due to regional blocks or rate limits {Y}(403/timeout){RESET}."
-            f"\n    {C}{B}Tip:{RESET} Route scans with {G}{B}-P/--proxy-file{RESET} to get verdicts from blocked sites."
+        body = (
+            f"[{FG}]{blocked_count} site(s) were unreachable[/{FG}] "
+            f"[{DIM}]due to regional blocks or rate limits (403/timeout).[/{DIM}]\n"
+            f"[{MUTED}]Route scans with[/{MUTED}] [bold {EMERALD}]-P / --proxy-file[/bold {EMERALD}] "
+            f"[{MUTED}]to recover verdicts from blocked sites.[/{MUTED}]"
         )
+        print_callout("rate-limit / waf notice", body, accent=AMBER)
 
 
 def print_hudson_remediation_tip() -> None:
     """Print security guidance when infostealer compromises are detected."""
-    Y = Fore.YELLOW
-    B = Style.BRIGHT
-    C = Fore.CYAN
-    RESET = Style.RESET_ALL
-
-    print(
-        f"\n{Y}{B}[!] Security Notice:{RESET} All credentials saved on infected computers are at risk."
+    body = (
+        f"[{FG}]All credentials saved on infected computers are at risk.[/{FG}]\n"
+        f"[{MUTED}]Remediation tools:[/{MUTED}] [{EMERALD}]https://www.hudsonrock.com/free-tools[/{EMERALD}]"
     )
-    print(
-        f"    {C}{B}Remediation tools:{RESET} Visit {C}https://www.hudsonrock.com/free-tools{RESET} for identity monitoring."
-    )
+    print_callout("security notice", body, accent=AMBER)
 
 
 def print_loud_skip_tip(skipped_count: int) -> None:
@@ -70,16 +59,8 @@ def print_loud_skip_tip(skipped_count: int) -> None:
     if skipped_count <= 0:
         return
 
-    C = Fore.CYAN
-    Y = Fore.YELLOW
-    G = Fore.GREEN
-    B = Style.BRIGHT
-    RESET = Style.RESET_ALL
-
-    print(f"  {C}Skipped:{RESET} {skipped_count}")
-    print(
-        f"  {Y}Reason for skip: Module(s) may notify the target with password reset emails.{RESET}"
-    )
-    print(
-        f"  {Y}Use {G}{B}--allow-loud{RESET}{Y} to include those module(s) in the scan.{RESET}"
+    print_status_line(
+        "warn",
+        f"{skipped_count} loud module(s) skipped (may notify target via reset email). "
+        "Pass --allow-loud to include them.",
     )

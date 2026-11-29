@@ -26,6 +26,9 @@
 ## Install
 
 ```bash
+# Homebrew (macOS / Linux)
+brew install legitbizXYZ/tap/doxxx
+
 # PyPI (recommended)
 pip install doxxx
 uv tool install doxxx

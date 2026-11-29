@@ -2,7 +2,22 @@ import csv
 import io
 import json
 from enum import Enum
-from colorama import Fore, Style
+from doxxx.cli.theme import (
+    ANSI_AMBER,
+    ANSI_BORDER,
+    ANSI_DIM,
+    ANSI_EMERALD,
+    ANSI_EMERALD_BOLD,
+    ANSI_FG,
+    ANSI_FG_BOLD,
+    ANSI_MUTED,
+    ANSI_RESET,
+    ANSI_ROSE,
+    GLYPH_AVAILABLE,
+    GLYPH_ERROR,
+    GLYPH_SKIPPED,
+    GLYPH_TAKEN,
+)
 from doxxx.core.helpers import ScanConfig
 from doxxx.core.terminal import strip_terminal_controls
 
@@ -238,54 +253,64 @@ class Result:
 
     def get_output_color(self) -> str:
         if self == Status.ERROR:
-            return Fore.YELLOW
+            return ANSI_AMBER
         elif self == Status.SKIPPED:
-            return Fore.WHITE
+            return ANSI_DIM
         else:
-            return Fore.GREEN if self == Status.TAKEN else Fore.RED
+            return ANSI_EMERALD if self == Status.TAKEN else ANSI_ROSE
 
     def get_output_icon(self) -> str:
         if self == Status.ERROR:
-            return "[!]"
+            return GLYPH_ERROR
         elif self == Status.SKIPPED:
-            return "[~]"
+            return GLYPH_SKIPPED
         else:
-            return "[✔]" if self == Status.TAKEN else "[✘]"
+            return GLYPH_TAKEN if self == Status.TAKEN else GLYPH_AVAILABLE
 
     def get_console_output(self, configs: ScanConfig | None = None) -> str:
         site_name = strip_terminal_controls(self.site_name)
         status_text = self.status.to_label(self.is_email)
         username = ""
         if self.username:
-            username = f"({strip_terminal_controls(self.username)})"
+            username = f" {ANSI_MUTED}{strip_terminal_controls(self.username)}{ANSI_RESET}"
         color = self.get_output_color()
         icon = self.get_output_icon()
+        site_style = ANSI_FG_BOLD if self == Status.TAKEN else ANSI_MUTED
+        status_style = ANSI_EMERALD_BOLD if self == Status.TAKEN else color
 
-        # Added logic to include URL in console output if show_url is True
-        ## Color the URL in white for better visibility
         url_display = (
-            f" {Fore.WHITE}[{strip_terminal_controls(self.url)}]{color}"
+            f" {ANSI_DIM}[{strip_terminal_controls(self.url)}]{ANSI_RESET}"
             if (configs and configs.verbose) and self.url
             else ""
         )
 
-        # dynamic extra layout handling logic
         extra_display = ""
         display_items = list(self.extra.items()) + list(self.media.items())
         for i, (key, value) in enumerate(display_items):
-            connector = "└──" if i == len(display_items) - 1 else "├──"
+            connector = "└─" if i == len(display_items) - 1 else "├─"
             key = strip_terminal_controls(key)
             value = strip_terminal_controls(value)
 
             if len(value.splitlines()) > 1:
-                value = "\n" + indent_text(value, 12, False)
+                value = "\n" + indent_text(value, 10, False)
 
-            extra_display += f"\n{' ' * 6}{Fore.CYAN}{connector} {key}: {value}"
+            extra_display += (
+                f"\n    {ANSI_BORDER}{connector}{ANSI_RESET} "
+                f"{ANSI_DIM}{key}:{ANSI_RESET} {ANSI_FG}{value}{ANSI_RESET}"
+            )
 
-        reason = f" ({strip_terminal_controls(self.get_reason())})" if self.has_reason() else ""
-        reason = indent_text(reason, 12, True)
+        reason = (
+            f" {ANSI_DIM}({strip_terminal_controls(self.get_reason())}){ANSI_RESET}"
+            if self.has_reason()
+            else ""
+        )
+        reason = indent_text(reason, 10, True)
 
-        return f"  {color}{icon} {site_name}{url_display} {username}: {status_text}{reason}{extra_display}{Style.RESET_ALL}"
+        return (
+            f"  {color}{icon}{ANSI_RESET} {site_style}{site_name}{ANSI_RESET}"
+            f"{username} {ANSI_BORDER}·{ANSI_RESET} {status_style}{status_text}{ANSI_RESET}"
+            f"{url_display}{reason}{extra_display}{ANSI_RESET}"
+        )
 
     def is_found(self) -> bool:
         """Returns True if the target was found or registered (Status.TAKEN)"""
@@ -298,10 +323,16 @@ class Result:
             return True
         return self.status in (Status.TAKEN, Status.SKIPPED)
 
-    def show(self, configs: ScanConfig):
+    def show(self, configs: ScanConfig, *, console=None):
         """Prints the console output and returns itself for chaining.
         If show_all is False, TAKEN and SKIPPED results are printed."""
         if not self.is_visible(configs):
             return self
-        print(self.get_console_output(configs))
+        rendered = self.get_console_output(configs)
+        if console is not None:
+            from rich.text import Text
+
+            console.print(Text.from_ansi(rendered))
+        else:
+            print(rendered)
         return self

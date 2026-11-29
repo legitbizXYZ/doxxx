@@ -26,7 +26,7 @@ def test_json_export_new_file(monkeypatch, tmp_path):
     data = json.loads(output.read_text(encoding="utf-8"))
     assert len(data) == 1
     assert data[0]["username"] == "audit"
-    assert "JSON Results saved" in captured.getvalue()
+    assert "JSON results saved" in captured.getvalue()
 
 
 def test_json_export_append_valid_existing(monkeypatch, tmp_path):
@@ -50,7 +50,7 @@ def test_json_export_append_valid_existing(monkeypatch, tmp_path):
     assert len(data) == 2
     assert data[0]["username"] == "prior_user"
     assert data[1]["username"] == "audit"
-    assert "JSON Results saved" in captured.getvalue()
+    assert "JSON results saved" in captured.getvalue()
 
 
 @pytest.mark.parametrize(
@@ -82,7 +82,7 @@ def test_json_export_preserves_corrupt_existing_file(monkeypatch, tmp_path, corr
     assert output.read_text(encoding="utf-8") == corrupt_content
     stdout = captured.getvalue()
     assert "Failed to append to existing JSON file" in stdout
-    assert "JSON Results saved" not in stdout
+    assert "JSON results saved" not in stdout
 
 
 def test_json_export_empty_existing_file(monkeypatch, tmp_path):
@@ -104,7 +104,7 @@ def test_json_export_empty_existing_file(monkeypatch, tmp_path):
     data = json.loads(output.read_text(encoding="utf-8"))
     assert len(data) == 1
     assert data[0]["username"] == "audit"
-    assert "JSON Results saved" in captured.getvalue()
+    assert "JSON results saved" in captured.getvalue()
 
 
 def test_bulk_targets_stay_inside_the_output_directory(monkeypatch, tmp_path):
@@ -160,4 +160,4 @@ def test_bulk_targets_stay_inside_the_output_directory(monkeypatch, tmp_path):
         assert path.resolve().is_relative_to(out.resolve())
     stdout = captured.getvalue()
     assert "Refusing to write scan output outside" in stdout
-    assert "JSON Results saved" in stdout
+    assert "JSON results saved" in stdout

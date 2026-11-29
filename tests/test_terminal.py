@@ -36,7 +36,7 @@ def test_rich_markup_is_escaped_only_for_rich():
 
 def test_progress_description_cannot_break_the_style():
     description = scanning_description("user[red]x", "Site\x1b[0m")
-    assert description.startswith("[cyan]")
+    assert description.startswith("[#10b981]")
     assert r"\[red]" in description
     assert "\x1b" not in description
 

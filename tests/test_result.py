@@ -1,6 +1,15 @@
 import pytest
-from colorama import Fore
 
+from doxxx.cli.theme import (
+    ANSI_AMBER,
+    ANSI_DIM,
+    ANSI_EMERALD,
+    ANSI_ROSE,
+    GLYPH_AVAILABLE,
+    GLYPH_ERROR,
+    GLYPH_SKIPPED,
+    GLYPH_TAKEN,
+)
 from doxxx.core.helpers import ScanConfig
 from doxxx.core.result import Result, Status, _neutralize_csv_cell, indent_text
 
@@ -175,18 +184,18 @@ def test_console_output_and_show_url():
     )
 
     out_hidden = res.get_console_output(conf)
-    assert "[✔]" in out_hidden
+    assert GLYPH_TAKEN in out_hidden
     assert "Found" in out_hidden
-    assert "info: smth" in out_hidden
+    assert "info:" in out_hidden and "smth" in out_hidden
     assert "https://mysite.com" not in out_hidden
 
     out_visible = res.get_console_output(v_conf)
     assert "[https://mysite.com/u]" in out_visible
-    assert "info: smth" in out_visible
+    assert "info:" in out_visible and "smth" in out_visible
 
     res_skip = Result.skipped(site_name="PrivacySite")
     output = res_skip.get_console_output(conf)
-    assert "[~]" in output
+    assert GLYPH_SKIPPED in output
     assert "Skipped" in output
 
 
@@ -277,17 +286,17 @@ def test_get_reason_skipped_default_message():
 
 
 def test_get_output_color_and_icon_per_status():
-    assert Result.taken().get_output_color() == Fore.GREEN
-    assert Result.taken().get_output_icon() == "[✔]"
+    assert Result.taken().get_output_color() == ANSI_EMERALD
+    assert Result.taken().get_output_icon() == GLYPH_TAKEN
 
-    assert Result.available().get_output_color() == Fore.RED
-    assert Result.available().get_output_icon() == "[✘]"
+    assert Result.available().get_output_color() == ANSI_ROSE
+    assert Result.available().get_output_icon() == GLYPH_AVAILABLE
 
-    assert Result.error().get_output_color() == Fore.YELLOW
-    assert Result.error().get_output_icon() == "[!]"
+    assert Result.error().get_output_color() == ANSI_AMBER
+    assert Result.error().get_output_icon() == GLYPH_ERROR
 
-    assert Result.skipped().get_output_color() == Fore.WHITE
-    assert Result.skipped().get_output_icon() == "[~]"
+    assert Result.skipped().get_output_color() == ANSI_DIM
+    assert Result.skipped().get_output_icon() == GLYPH_SKIPPED
 
 
 def test_show_default_filters_non_taken(capsys):

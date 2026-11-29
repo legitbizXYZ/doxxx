@@ -10,6 +10,18 @@ from itertools import islice
 from dataclasses import replace
 
 from doxxx.cli.banner import print_banner
+from doxxx.cli.help_formatter import ResearchNoirArgumentParser
+from doxxx.cli.theme import (
+    BORDER,
+    DIM,
+    EMERALD,
+    FG,
+    MUTED,
+    ROSE,
+    get_console,
+    print_scan_summary,
+    print_status_line,
+)
 from doxxx.cli.tips import print_loud_skip_tip, print_proxy_tip, print_web_app_tip
 from doxxx.core import formatter
 from doxxx.core.cross_scan import (
@@ -93,12 +105,13 @@ def main():
         print(f"{Fore.YELLOW}[!] To show all results, use the '--all' flag.{Style.RESET_ALL}")
         sys.exit(1)
 
-    parser = argparse.ArgumentParser(
+    parser = ResearchNoirArgumentParser(
         prog="doxxx",
-        description="Scan usernames or emails across multiple platforms.",
+        description="find out how much of you is already out there — email & username OSINT recon.",
     )
 
-    group = parser.add_mutually_exclusive_group(required=False)
+    target_section = parser.add_argument_group("targets")
+    group = target_section.add_mutually_exclusive_group(required=False)
 
     group.add_argument("-u", "--username", help="Username to scan across platforms")
     group.add_argument("-e", "--email", help="Email to scan across platforms")
@@ -110,49 +123,25 @@ def main():
         "-ef", "--email-file", help="File containing emails (one per line)"
     )
 
-    parser.add_argument("-c", "--category", nargs="+", help="Scan all platforms in a category (comma-separated for multiple)")
-
-    parser.add_argument("-m", "--module", nargs="+", help="Scan a specific module (comma-separated for multiple)")
-
-    parser.add_argument(
-        "-lu",
-        "--list-user",
-        action="store_true",
-        help="List all available modules for username scanning",
-    )
-
-    parser.add_argument(
-        "-le",
-        "--list-email",
-        action="store_true",
-        help="List all available modules for email scanning",
-    )
-
-    parser.add_argument(
-        "--list-email-domains",
-        action="store_true",
-        help="List available email provider domain scopes",
-    )
-
-    parser.add_argument(
+    target_section.add_argument(
         "--email-domains",
         help="Generate emails from username input using named provider scopes (comma-separated)",
     )
 
-    parser.add_argument(
-        "-v",
-        "--verbose",
+    scope_section = parser.add_argument_group("scope & filtering")
+    scope_section.add_argument("-c", "--category", nargs="+", help="Scan all platforms in a category (comma-separated for multiple)")
+    scope_section.add_argument("-m", "--module", nargs="+", help="Scan a specific module (comma-separated for multiple)")
+    scope_section.add_argument(
+        "--allow-loud",
         action="store_true",
-        help="Enable verbose output to show urls of the websites",
+        help="Enable scanning sites that may send emails/notifications (password resets, etc.)",
     )
-
-    parser.add_argument(
-        "--all",
+    scope_section.add_argument(
+        "--no-nsfw",
         action="store_true",
-        help="Show all results including Not Found/Not Registered/Error/Skipped.",
+        help="Disable NSFW site scanning",
     )
-
-    parser.add_argument(
+    scope_section.add_argument(
         "-s",
         "--stop",
         type=_arg_type(limits.check_stop),
@@ -160,116 +149,117 @@ def main():
         help="Limit permutations",
     )
 
-    parser.add_argument(
+    output_section = parser.add_argument_group("output & exports")
+    output_section.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Enable verbose output to show urls of the websites",
+    )
+    output_section.add_argument(
+        "--all",
+        action="store_true",
+        help="Show all results including Not Found/Not Registered/Error/Skipped",
+    )
+    output_section.add_argument(
+        "--no-banner",
+        action="store_true",
+        help="Suppress the startup header banner",
+    )
+    output_section.add_argument("-f", "--format", choices=["csv", "json", "pdf"], help="Output format")
+    output_section.add_argument("-o", "--output", type=str, help="Output file path")
+    output_section.add_argument(
+        "--no-pdf-media",
+        action="store_true",
+        help="Disable profile photo media fetching in PDF report generation",
+    )
+
+    network_section = parser.add_argument_group("network & runtime")
+    network_section.add_argument(
         "-t",
         "--timeout",
         type=_arg_type(limits.check_timeout),
         help="Override default request timeout in seconds",
     )
-
-    parser.add_argument(
+    network_section.add_argument(
         "-C",
         "--concurrency",
         type=_arg_type(limits.check_concurrency),
-        help="Override default concurrency limit (1 to 500, default: 60 for username, 25 for email scan)",
+        help="Override default concurrency limit (1-500, default: 60 user / 25 email)",
     )
-
-    parser.add_argument(
+    network_section.add_argument(
         "-d", "--delay", type=_arg_type(limits.check_delay), default=0, help="Delay between requests"
     )
-
-    parser.add_argument("-f", "--format", choices=["csv", "json", "pdf"], help="Output format")
-
-    parser.add_argument(
-        "--no-pdf-media",
-        action="store_true",
-        help="Disable profile photo media fetching in PDF report generation (useful for metered proxies or saving bandwidth)",
-    )
-
-    parser.add_argument("-o", "--output", type=str, help="Output file path")
-
-    parser.add_argument(
+    network_section.add_argument(
         "-P",
         "--proxy-file",
         type=str,
-        help="Path to proxy list file (one proxy per line). Tip: use --no-pdf-media to conserve bandwidth on metered proxies",
+        help="Path to proxy list file (one proxy per line)",
     )
-
-    parser.add_argument(
+    network_section.add_argument(
         "--validate-proxies",
         action="store_true",
-        help="Check that proxies are reachable before scanning (HTTPS request to gstatic.com/generate_204; not a trust check)",
+        help="Check that proxies are reachable before scanning",
     )
 
-    parser.add_argument(
-        "--allow-loud",
-        action="store_true",
-        help="Enable scanning sites that may send emails/notifications "
-        "(password resets, etc.)",
-    )
-
-    parser.add_argument(
-        "--no-nsfw",
-        action="store_true",
-        help="Disable NSFW site scanning",
-    )
-
-    parser.add_argument(
+    pivot_section = parser.add_argument_group("cross-scan & intelligence")
+    pivot_section.add_argument(
         "--cross-scan",
         action="store_true",
-        help="After the scan, follow the usernames, links and email addresses its "
-        "results expose and scan those too",
+        help="Follow usernames, links, and email addresses exposed by results and scan them too",
     )
-
-    parser.add_argument(
+    pivot_section.add_argument(
         "--cross-links",
         choices=list(LINK_CHOICES),
         default="all",
-        help="Which links a cross-scan may pivot from: all, verified "
-        "(platform-proven connections only), or none (site-reported handles only)",
+        help="Which links a cross-scan may pivot from: all, verified, or none",
     )
-
-    parser.add_argument(
+    pivot_section.add_argument(
         "--cross-emails",
         choices=list(EMAIL_CHOICES),
         default="verified",
-        help="Which addresses found in scan metadata a cross-scan may scan as emails: "
-        "all (including ones scraped from bio text), verified (only addresses a site "
-        "published in its own email field), or none. Loud email modules are skipped "
-        "unless --allow-loud (default: verified)",
+        help="Which exposed addresses a cross-scan may scan as emails: all, verified, or none (default: verified)",
     )
-
-    parser.add_argument(
+    pivot_section.add_argument(
         "--cross-depth",
         type=_arg_type(limits.check_cross_depth),
         default=DEFAULT_DEPTH,
-        help="Rounds of link-following. Each round pivots off the accounts the previous "
-        f"one found, reaching handles only a chain of links names (default: {DEFAULT_DEPTH}, "
-        f"maximum: {limits.MAX_CROSS_DEPTH})",
+        help=f"Rounds of link-following (default: {DEFAULT_DEPTH}, max: {limits.MAX_CROSS_DEPTH})",
     )
-
-    parser.add_argument(
+    pivot_section.add_argument(
         "--cross-sweep",
         type=_arg_type(limits.check_cross_sweep),
         default=DEFAULT_SWEEP,
         metavar="N",
-        help="Targets — usernames and addresses together — a cross-scan sweeps against "
-        "every module of their kind, across all rounds. 0 disables sweeping, leaving only "
-        "the sites a pivot named — fewer accounts, but no handle collisions "
-        f"(default: {DEFAULT_SWEEP}, maximum: {limits.MAX_CROSS_SWEEP})",
+        help=f"Max targets swept across all modules during cross-scan; 0 disables sweeping (default: {DEFAULT_SWEEP}, max: {limits.MAX_CROSS_SWEEP})",
     )
-
-    parser.add_argument("-U", "--update", action="store_true", help="Update the tool")
-
-    parser.add_argument(
+    pivot_section.add_argument(
         "--hudson", "--hudson-scan",
         action="store_true",
         dest="hudson_scan",
         help="Check for infostealer intelligence using Hudson Rock's API",
     )
 
-
-    parser.add_argument("--version", action="store_true", help="Print version")
+    util_section = parser.add_argument_group("utility")
+    util_section.add_argument(
+        "-lu",
+        "--list-user",
+        action="store_true",
+        help="List all available modules for username scanning",
+    )
+    util_section.add_argument(
+        "-le",
+        "--list-email",
+        action="store_true",
+        help="List all available modules for email scanning",
+    )
+    util_section.add_argument(
+        "--list-email-domains",
+        action="store_true",
+        help="List available email provider domain scopes",
+    )
+    util_section.add_argument("-U", "--update", action="store_true", help="Update the tool")
+    util_section.add_argument("--version", action="store_true", help="Print version")
 
     args = parser.parse_args()
 
@@ -290,14 +280,17 @@ def main():
 
     if args.version:
         version, _ = load_local_version()
-        print(f"doxxx current version -> {G}{version}{X}")
+        console = get_console()
+        console.print(f"  [bold {EMERALD}]doxxx[/bold {EMERALD}] [{DIM}]v{version}[/{DIM}] [{MUTED}]· legit{{biz}} —research[/{MUTED}]")
         sys.exit(0)
 
     if args.list_email_domains:
-        print(f"\n{Fore.CYAN}Email domain scopes:{Style.RESET_ALL}")
-        print("  - all: every scope below")
+        console = get_console()
+        console.print(f"\n  [bold {FG}]Email domain scopes[/bold {FG}]")
+        console.print(f"    [{EMERALD}]all[/{EMERALD}] [{DIM}]· every scope below[/{DIM}]")
         for scope, domains in sorted(EMAIL_DOMAIN_SCOPES.items()):
-            print(f"  - {scope}: {', '.join(domains)}")
+            console.print(f"    [{EMERALD}]{scope}[/{EMERALD}] [{DIM}]· {', '.join(domains)}[/{DIM}]")
+        console.print()
         return
 
     if args.list_user or args.list_email:
@@ -305,12 +298,11 @@ def main():
         sorted_cats = sorted(categories.items(), key=lambda x: x[0].lower())
         try:
             import math
-            from rich.console import Console
             from rich.panel import Panel
             from rich.table import Table
             from rich import box
 
-            console = Console()
+            console = get_console()
             num_grid_cols = 1 if console.width < 70 else (3 if console.width >= 140 else 2)
 
             cat_panels = []
@@ -336,24 +328,27 @@ def main():
                         if idx < total:
                             mod = sorted_mods[idx]
                             name = get_site_name(mod)
-                            loud = " [bold red](loud)[/bold red]" if is_loud(name, is_email=args.list_email) else ""
-                            row_cells.append(f"[white]• {name}[/white]{loud}")
+                            loud = f" [{ROSE}](loud)[/{ROSE}]" if is_loud(name, is_email=args.list_email) else ""
+                            row_cells.append(f"[{DIM}]·[/{DIM}] [{FG}]{name}[/{FG}]{loud}")
                         else:
                             row_cells.append("")
                     inner_table.add_row(*row_cells)
 
                 p = Panel(
                     inner_table,
-                    title=f"[bold magenta]== {cat_name.upper()} ({total}) ==[/bold magenta]",
+                    title=f"[bold {FG}]{cat_name.upper()}[/bold {FG}] [{EMERALD}]{total}[/{EMERALD}]",
                     title_align="left",
-                    border_style="cyan",
+                    border_style=BORDER,
                     box=box.ROUNDED,
                     padding=(0, 1),
                 )
                 cat_panels.append(p)
 
-            scan_label = "Email" if args.list_email else "User"
-            console.print(f"\n[bold cyan]{scan_label} Modules & Categories[/bold cyan] [dim]({total_modules} modules across {len(categories)} categories)[/dim]\n")
+            scan_label = "Email" if args.list_email else "Username"
+            console.print(
+                f"\n  [bold {EMERALD}]▄▄[/bold {EMERALD}] [bold {FG}]{scan_label} Modules[/bold {FG}] "
+                f"[{DIM}]({total_modules} modules across {len(categories)} categories)[/{DIM}]\n"
+            )
 
             grid = Table.grid(expand=True, padding=(0, 1))
             for _ in range(num_grid_cols):
@@ -369,13 +364,11 @@ def main():
             for cat_name, cat_path in sorted_cats:
                 modules = load_modules(cat_path)
                 sorted_mods = sorted(modules, key=lambda m: get_site_name(m).lower())
-                print(Fore.MAGENTA + f"\n== {cat_name.upper()} SITES =={Style.RESET_ALL}")
+                print(f"\n── {cat_name.upper()} ──")
                 for module in sorted_mods:
                     name = get_site_name(module)
-                    loud = (
-                        f" {R}(loud){X}" if is_loud(name, is_email=args.list_email) else ""
-                    )
-                    print(f"  - {name}{loud}")
+                    loud = " (loud)" if is_loud(name, is_email=args.list_email) else ""
+                    print(f"  · {name}{loud}")
         return
 
     if args.email_domains and (args.email or args.email_file):
@@ -445,7 +438,8 @@ def main():
             sys.exit(1)
 
     check_for_updates()
-    print_banner()
+    if not args.no_banner:
+        print_banner()
 
 
     # Handle bulk email file
@@ -617,16 +611,19 @@ def main():
                     sys.exit(1)
                 validated_categories.append(cat_path)
 
+    scan_started = time.monotonic()
     for i, target in enumerate(targets):
         target_results = []
         if i != 0 and args.delay:
             time.sleep(args.delay)
 
         shown_target = strip_terminal_controls(target)
-        if is_email:
-            print(f"\n{Fore.CYAN} Checking email: {shown_target}{Style.RESET_ALL}")
-        else:
-            print(f"\n{Fore.CYAN} Checking username: {shown_target}{Style.RESET_ALL}")
+        mode_label = "email" if is_email else "username"
+        console = get_console()
+        console.print(
+            f"\n  [bold {EMERALD}]›[/bold {EMERALD}] [{DIM}]target[/{DIM}]  "
+            f"[bold {FG}]{shown_target}[/bold {FG}]  [{DIM}]· {mode_label}[/{DIM}]"
+        )
 
 
         if args.hudson_scan:
@@ -748,11 +745,11 @@ def main():
                     )
                     with open(t_output, "wb") as f:
                         f.write(pdf_bytes)
-                    print(G + f"\n[+] PDF report saved to {t_output}" + Style.RESET_ALL)
+                    print_status_line("ok", f"PDF dossier saved → {t_output}")
                 except ImportError as e:
-                    print(f"\n{R}[✘] PDF export failed for {t}: {e}{X}")
+                    print_status_line("error", f"PDF export failed for {t}: {e}")
                 except Exception as e:
-                    print(f"\n{R}[✘] Failed to generate PDF report for {t}: {e}{X}")
+                    print_status_line("error", f"Failed to generate PDF report for {t}: {e}")
 
             elif args.format == "json":
                 new_items = formatter.get_json_data(t_results)
@@ -770,7 +767,7 @@ def main():
                                     )
                                 data = old
                     except Exception as e:
-                        print(f"\n{R}[✘] Failed to append to existing JSON file at {t_output}: {e}{X}")
+                        print_status_line("error", f"Failed to append to existing JSON file at {t_output}: {e}")
                         continue
 
                 data.extend(new_items)
@@ -788,9 +785,9 @@ def main():
                         if os.path.exists(temp_file.name):
                             os.remove(temp_file.name)
                         raise
-                    print(G + f"\n[+] JSON Results saved to {t_output}" + Style.RESET_ALL)
+                    print_status_line("ok", f"JSON results saved → {t_output}")
                 except Exception as e:
-                    print(f"\n{R}[✘] Failed to save JSON report to {t_output}: {e}{X}")
+                    print_status_line("error", f"Failed to save JSON report to {t_output}: {e}")
 
             elif args.format == "csv":
                 try:
@@ -805,18 +802,23 @@ def main():
                     if has_content:
                         f.write("\n")
                     f.write(content_csv)
-                print(G + f"\n[+] CSV Results saved to {t_output}" + Style.RESET_ALL)
+                print_status_line("ok", f"CSV results saved → {t_output}")
 
 
     total_found = len([r for r in results if r.is_found()])
     total_skipped = len([r for r in results if r.status == Status.SKIPPED])
+    total_errors = len([r for r in results if r.status == Status.ERROR])
+    elapsed = time.monotonic() - scan_started
 
-    if not config.show_all and total_found == 0 and total_skipped == 0:
-        print(f"\n{R}[✘] No results found for the given target(s).{X}")
-    else:
-        print(f"\n{C}[i] Scan complete.\n  Total hits:{X} {total_found}")
-        print_loud_skip_tip(total_skipped)
-
+    print_scan_summary(
+        total_found=total_found,
+        total_skipped=total_skipped,
+        total_errors=total_errors,
+        total_checked=len(results),
+        elapsed_seconds=elapsed,
+        show_all=config.show_all,
+    )
+    print_loud_skip_tip(total_skipped)
     print_proxy_tip(results, has_proxy=bool(args.proxy_file))
     print_web_app_tip()
 

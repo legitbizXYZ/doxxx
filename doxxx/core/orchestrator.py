@@ -7,8 +7,8 @@ from typing import Callable, List, Dict, Optional, Set, Union
 import threading
 
 import httpx
-from colorama import Fore, Style
 
+from doxxx.cli.theme import make_scan_progress, print_category_header
 from doxxx.core.helpers import (
     ScanConfig,
     find_category,
@@ -23,7 +23,6 @@ from doxxx.core.helpers import (
 from doxxx.core import limits
 from doxxx.core.result import Result
 from doxxx.core.terminal import scanning_description
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, MofNCompleteColumn
 
 
 MAX_CONCURRENT_REQUESTS = 60
@@ -107,15 +106,9 @@ async def _run_batch(
         display_cat = cat.capitalize()
         category_map.setdefault(display_cat, []).append(module)
 
-    with Progress(
-        SpinnerColumn(),
-        TextColumn("[progress.description]{task.description}"),
-        BarColumn(),
-        MofNCompleteColumn(),
-        TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
-        transient=True,
-    ) as progress:
-        task_id = progress.add_task(scanning_description(username), total=len(modules))
+    with make_scan_progress(transient=True) as progress:
+        task_id = progress.add_task(scanning_description(username), total=len(modules), hits=0)
+        hits = 0
 
         def on_start_cb(site: str):
             progress.update(task_id, description=scanning_description(username, site))
@@ -146,19 +139,22 @@ async def _run_batch(
 
             if configs.show_all:
                 if cat_name not in printed_cats:
-                    print(f"\n{Fore.MAGENTA}== {cat_name.upper()} SITES =={Style.RESET_ALL}")
+                    print_category_header(cat_name, console=progress.console)
                     printed_cats.add(cat_name)
 
             for coro in asyncio.as_completed(tasks):
                 result = await coro
+                if result.is_found():
+                    hits += 1
+                    progress.update(task_id, hits=hits)
 
                 if configs.show_all or result.is_visible(configs):
                     cat = result.category or cat_name
                     if cat not in printed_cats:
-                        print(f"\n{Fore.MAGENTA}== {cat.upper()} SITES =={Style.RESET_ALL}")
+                        print_category_header(cat, console=progress.console)
                         printed_cats.add(cat)
 
-                result.show(configs)
+                result.show(configs, console=progress.console)
                 results.append(result)
 
     return results
@@ -179,7 +175,7 @@ def run_user_category(
     printed_cats = set()
 
     if configs.show_all:
-        print(f"\n{Fore.MAGENTA}== {category_name.upper()} SITES =={Style.RESET_ALL}")
+        print_category_header(category_name)
         printed_cats.add(category_name)
 
     return asyncio.run(
@@ -210,19 +206,13 @@ async def _run_user_full_async(username: str, configs: ScanConfig) -> List[Resul
         total_tasks += len(modules)
 
     # 2. Await tasks category by category to stream grouped output
-    with Progress(
-        SpinnerColumn(),
-        TextColumn("[progress.description]{task.description}"),
-        BarColumn(),
-        MofNCompleteColumn(),
-        TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
-        transient=True,
-    ) as progress:
-        task_id = progress.add_task(scanning_description(username), total=total_tasks)
+    with make_scan_progress(transient=True) as progress:
+        task_id = progress.add_task(scanning_description(username), total=total_tasks, hits=0)
+        hits = 0
 
         def on_start_cb(site: str):
             progress.update(task_id, description=scanning_description(username, site))
-            
+
         spawned_category_tasks = []
         for display_name, modules in category_modules:
             tasks = []
@@ -233,26 +223,29 @@ async def _run_user_full_async(username: str, configs: ScanConfig) -> List[Resul
                 t.add_done_callback(lambda t: progress.advance(task_id))
                 tasks.append(t)
             spawned_category_tasks.append((display_name, tasks))
-        
+
         for display_name, tasks in spawned_category_tasks:
             if not tasks:
                 continue
-                
+
             if configs.show_all:
                 if display_name not in printed_cats:
-                    print(f"\n{Fore.MAGENTA}== {display_name.upper()} SITES =={Style.RESET_ALL}")
+                    print_category_header(display_name, console=progress.console)
                     printed_cats.add(display_name)
-                
+
             for coro in asyncio.as_completed(tasks):
                 result = await coro
-                
+                if result.is_found():
+                    hits += 1
+                    progress.update(task_id, hits=hits)
+
                 if configs.show_all or result.is_visible(configs):
                     cat = result.category or display_name
                     if cat not in printed_cats:
-                        print(f"\n{Fore.MAGENTA}== {cat.upper()} SITES =={Style.RESET_ALL}")
+                        print_category_header(cat, console=progress.console)
                         printed_cats.add(cat)
-                        
-                result.show(configs)
+
+                result.show(configs, console=progress.console)
                 all_results.append(result)
 
     return all_results

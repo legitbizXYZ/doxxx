@@ -217,9 +217,9 @@ def test_username_email_domains_use_email_modules(run_main, capsys):
     exit_code = run_main(["-u", "alice", "--email-domains", "usa", "-m", "github"])
     out = capsys.readouterr().out
 
-    assert "Checking email: alice@comcast.net" in out
-    assert "Checking email: alice@verizon.net" in out
-    assert "Checking email: alice@att.net" in out
+    assert "target  alice@comcast.net  · email" in out
+    assert "target  alice@verizon.net  · email" in out
+    assert "target  alice@att.net  · email" in out
     assert exit_code == 0
 
 

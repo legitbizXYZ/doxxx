@@ -11,11 +11,9 @@ from typing import List, Any, Optional, Union
 import httpx
 from doxxx.core.helpers import get_global_timeout, get_proxy
 
-try:
-    from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, MofNCompleteColumn  # type: ignore[import-untyped,import-not-found]
-    RICH_AVAILABLE = True
-except ImportError:
-    RICH_AVAILABLE = False
+import importlib.util
+
+RICH_AVAILABLE = importlib.util.find_spec("rich") is not None
 
 try:
     from reportlab.lib.pagesizes import A4  # type: ignore[import-untyped,import-not-found]
@@ -227,15 +225,10 @@ def download_images_parallel(items: List[tuple]) -> dict:
                     progress_callback()
 
     if RICH_AVAILABLE:
-        with Progress(
-            SpinnerColumn(),
-            TextColumn("[progress.description]{task.description}"),
-            BarColumn(),
-            MofNCompleteColumn(),
-            TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
-            transient=True,
-        ) as progress:
-            task_id = progress.add_task("[cyan]Downloading profile media...", total=len(items))
+        from doxxx.cli.theme import make_media_progress
+
+        with make_media_progress(transient=True) as progress:
+            task_id = progress.add_task("[#10b981]fetching[/#10b981] [#e4e4e7]profile media[/#e4e4e7]", total=len(items))
             _execute_downloads(progress_callback=lambda: progress.advance(task_id))
     else:
         _execute_downloads()
@@ -285,7 +278,7 @@ def generate_pdf_report(
         parent=styles["Normal"],
         fontSize=8,
         leading=10,
-        textColor=colors.HexColor("#555555"),
+        textColor=colors.HexColor("#10b981"),
         fontName="Helvetica-Bold",
     )
     header_title_style = ParagraphStyle(
@@ -293,7 +286,7 @@ def generate_pdf_report(
         parent=styles["Normal"],
         fontSize=18,
         leading=22,
-        textColor=colors.black,
+        textColor=colors.HexColor("#f4f4f5"),
         fontName="Helvetica-Bold",
     )
     header_subtitle_style = ParagraphStyle(
@@ -301,25 +294,25 @@ def generate_pdf_report(
         parent=styles["Normal"],
         fontSize=8,
         leading=10,
-        textColor=colors.HexColor("#555555"),
+        textColor=colors.HexColor("#a1a1aa"),
         fontName="Helvetica",
     )
     date_right_style = ParagraphStyle(
         "DateRight",
         parent=styles["Normal"],
         fontSize=7,
-        leading=9,
-        textColor=colors.HexColor("#666666"),
+        leading=10,
+        textColor=colors.HexColor("#a1a1aa"),
         alignment=2,  # Right align
     )
     section_title_style = ParagraphStyle(
         "SectionTitle",
         parent=styles["Heading2"],
-        fontSize=12,
-        leading=15,
-        textColor=colors.black,
+        fontSize=11,
+        leading=14,
+        textColor=colors.HexColor("#09090b"),
         spaceBefore=15,
-        spaceAfter=10,
+        spaceAfter=8,
         fontName="Helvetica-Bold",
     )
     normal_style = styles["Normal"]
@@ -330,35 +323,39 @@ def generate_pdf_report(
     version_str = f" v{version}" if version else ""
 
     header_left = [
-        Paragraph(f"Doxxx{version_str.lower()}", header_brand_style),
-        Spacer(1, 2),
+        Paragraph(f"doxxx{version_str.lower()}  ·  legit{{biz}} —research", header_brand_style),
+        Spacer(1, 3),
         Paragraph("INTELLIGENCE DOSSIER", header_title_style),
         Spacer(1, 2),
-        Paragraph("AUTOMATED OSINT EXTRACTION", header_subtitle_style),
+        Paragraph("AUTOMATED OSINT RECONNAISSANCE REPORT", header_subtitle_style),
     ]
 
     header_right = [
         Paragraph(
-            "<font size=9 color='#dc2626' name='Helvetica-Bold'>CONFIDENTIAL / INTERNAL</font><br/>"
+            "<font size=8 color='#10b981' name='Helvetica-Bold'>RESEARCH NOIR // INTERNAL</font><br/>"
             + date_str,
             date_right_style,
         )
     ]
 
-    # Header Table
+    # Header Banner Table (Research Noir charcoal + emerald bottom accent)
     header_data = [[header_left, header_right]]
-    header_table = Table(header_data, colWidths=[4.2 * inch, 2.8 * inch])
+    header_table = Table(header_data, colWidths=[4.4 * inch, 2.8 * inch])
     header_table.setStyle(
         TableStyle(
             [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#09090b")),
                 ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
-                ("LINEBELOW", (0, 0), (-1, -1), 1, colors.HexColor("#222222")),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("LINEBELOW", (0, 0), (-1, -1), 2.5, colors.HexColor("#10b981")),
+                ("LEFTPADDING", (0, 0), (-1, -1), 14),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 14),
+                ("TOPPADDING", (0, 0), (-1, -1), 14),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
             ]
         )
     )
     elements.append(header_table)
-    elements.append(Spacer(1, 20))
+    elements.append(Spacer(1, 16))
 
     hits = [
         r
@@ -366,23 +363,23 @@ def generate_pdf_report(
         if str(r.get("status", "")).lower() in ["found", "registered", "taken"]
     ]
 
-    # Summary Box
+    # Summary Box with emerald left accent bar
     summary_data = [
         [
             Paragraph(
-                f"<font size=7 color='#6b7280'>SUBJECT TARGET</font><br/><font size=10 name='Helvetica-Bold'>{html.escape(str(target))}</font>",
+                f"<font size=7 color='#71717a'>SUBJECT TARGET</font><br/><font size=10 color='#09090b' name='Helvetica-Bold'>{html.escape(str(target))}</font>",
                 normal_style,
             ),
             Paragraph(
-                f"<font size=7 color='#6b7280'>SCAN PARAMETER</font><br/><font size=10 name='Helvetica-Bold'>{html.escape(scan_type.upper())}</font>",
+                f"<font size=7 color='#71717a'>SCAN PARAMETER</font><br/><font size=10 color='#09090b' name='Helvetica-Bold'>{html.escape(scan_type.upper())}</font>",
                 normal_style,
             ),
             Paragraph(
-                f"<font size=7 color='#6b7280'>DATE OF REPORT</font><br/><font size=10 name='Helvetica-Bold'>{html.escape(date_str)}</font>",
+                f"<font size=7 color='#71717a'>GENERATED</font><br/><font size=10 color='#09090b' name='Helvetica-Bold'>{html.escape(date_str)}</font>",
                 normal_style,
             ),
             Paragraph(
-                f"<font size=7 color='#6b7280'>TOTAL FINDINGS</font><br/><font size=10 name='Helvetica-Bold'>{len(hits)} Hits across {total_modules} vectors</font>",
+                f"<font size=7 color='#71717a'>FINDINGS</font><br/><font size=10 color='#059669' name='Helvetica-Bold'>{len(hits)} Hits</font> <font size=8 color='#71717a'>/ {total_modules}</font>",
                 normal_style,
             ),
         ]
@@ -391,8 +388,9 @@ def generate_pdf_report(
     summary_table.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fafafa")),
-                ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#e5e7eb")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f4f4f5")),
+                ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#e4e4e7")),
+                ("LINEBEFORE", (0, 0), (0, -1), 3, colors.HexColor("#10b981")),
                 ("PADDING", (0, 0), (-1, -1), 10),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ]
@@ -710,10 +708,11 @@ def generate_pdf_report(
             block_table.setStyle(
                 TableStyle(
                     [
-                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f9fafb")),
-                        ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#f3f4f6")),
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f4f4f5")),
+                        ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#e4e4e7")),
+                        ("LINEBEFORE", (0, 0), (0, -1), 2.5, colors.HexColor("#10b981")),
                         ("PADDING", (0, 0), (-1, -1), 8),
-                        ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
                     ]
                 )
             )

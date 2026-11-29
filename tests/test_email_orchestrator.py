@@ -57,11 +57,11 @@ def test_run_email_batch_multiple_categories_grouped(capsys, monkeypatch):
     assert len(results) == 3
 
     out = capsys.readouterr().out
-    assert "== CAT_A SITES ==" in out
-    assert "== CAT_B SITES ==" in out
+    assert "CAT_A" in out
+    assert "CAT_B" in out
 
-    cat_a_pos = out.find("== CAT_A SITES ==")
-    cat_b_pos = out.find("== CAT_B SITES ==")
+    cat_a_pos = out.find("CAT_A")
+    cat_b_pos = out.find("CAT_B")
     assert cat_a_pos != -1 and cat_b_pos != -1
     assert cat_a_pos < cat_b_pos
 
