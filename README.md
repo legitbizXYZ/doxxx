@@ -9,6 +9,7 @@
 
 [![tests](https://github.com/legitbizXYZ/doxxx/actions/workflows/tests-push.yml/badge.svg)](https://github.com/legitbizXYZ/doxxx/actions/workflows/tests-push.yml)
 [![pypi](https://img.shields.io/pypi/v/doxxx?style=flat-square&color=10b981&labelColor=050505)](https://pypi.org/project/doxxx/)
+[![aur](https://img.shields.io/aur/version/doxxx?style=flat-square&color=10b981&labelColor=050505)](https://aur.archlinux.org/packages/doxxx)
 [![vectors](https://img.shields.io/badge/vectors-3%2C158%20modules-34d399?style=flat-square&labelColor=050505)](#01--why-doxxx)
 [![zero-key](https://img.shields.io/badge/zero--key%20free-3%2C154%20%2F%203%2C158-38bdf8?style=flat-square&labelColor=050505)](#04--api-keys--free-first-paid-optional)
 ![python](https://img.shields.io/badge/python-3.10%2B-71717a?style=flat-square&labelColor=050505&logo=python&logoColor=10b981)
