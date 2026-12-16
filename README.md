@@ -81,7 +81,10 @@ pick your package manager. everything runs locally on Python 3.10+.
 # homebrew (macOS / Linux)
 brew install legitbizXYZ/tap/doxxx
 
-# PyPI (recommended)
+# Arch Linux (AUR)
+yay -S doxxx
+
+# PyPI (recommended — or zero-install ephemeral run via `uvx doxxx`)
 pip install doxxx
 uv tool install doxxx
 
@@ -556,6 +559,19 @@ maintained by **[legit{biz} —research](https://research.legitbiz.xyz)** (`rese
 forked from [`kaifcodec/user-scanner`](https://github.com/kaifcodec/user-scanner) under the [MIT License](LICENSE).
 
 > **scope & responsible use:** `doxxx` is built for self-auditing, defensive OSINT, incident response, and authorized security research. people-search phone modules deliberately report only listing presence, URLs, and official opt-out links — never listing contents — and never bypass anti-bot challenges. findings are leads, not verdicts; verify every hit before acting on it. you own the tool and everything you point it at.
+
+---
+
+## [11] // more from [`legit{biz} —research`](https://research.legitbiz.xyz)
+
+| tool | what it does | install |
+| :--- | :--- | :--- |
+| **[govint](https://github.com/legitbizXYZ/govint)** | public-records OSINT across 20 US databases into one entity graph & sourced dossier | `uv tool install govint` · `brew install legitbizXYZ/tap/govint` · `yay -S govint` |
+| **[unredact.tools](https://github.com/legitbizXYZ/unredact.tools)** | inspect & scrub leaking metadata, failed PDF redactions, hidden layers & tracking dots | `uv tool install unredact-tools` · `brew install legitbizXYZ/tap/unredact-tools` · `yay -S unredact-tools` |
+| **[keyhound](https://github.com/legitbizXYZ/keyhound)** | parallel Rust TUI & scanner for secrets, PII & cards across trees, git, archives & mail | `cargo install --git https://github.com/legitbizXYZ/keyhound` · `yay -S keyhound` · `pacman -S keyhound` |
+| **[bettertui](https://github.com/legitbizXYZ/bettertui)** | Textual TUI & local web dashboard driving `bettercap` over its REST/WebSocket API | `uv tool install bettercaptui` · `brew install legitbizXYZ/tap/bettertui` · `yay -S bettertui` |
+| **[amass-wizard](https://github.com/legitbizXYZ/amass-wizard)** | interactive OWASP Amass v5 configurator with key import & parallel 22-API validation | `brew install legitbizXYZ/tap/amass-wizard` · `yay -S amass-wizard` |
+| **[hydra-onion](https://github.com/legitbizXYZ/hydra-onion)** | hardened loopback-only Tor v3 onion service wrapper with x25519 client auth | `git clone https://github.com/legitbizXYZ/hydra-onion` |
 
 ```text
 -- legit{biz} // legitbiz[research]
