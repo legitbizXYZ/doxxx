@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>doxxx scan</title>
+    <link rel="stylesheet" href="results.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="options.html" title="doxxx settings">doxxx<span>.</span></a>
+      <span class="tagline">local-first OSINT</span>
+      <a id="source" class="source" hidden></a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="target-row">
+          <span id="kindBadge" class="kind">detecting</span>
+          <h1 id="target" class="target">…</h1>
+          <span id="routeBadge" class="route" hidden></span>
+          <button id="copyBtn" class="ghost small" title="Copy target">copy</button>
+        </div>
+
+        <div id="statusLine" class="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="statusText">connecting to the local doxxx bridge…</span>
+        </div>
+
+        <div class="progress-wrap" role="progressbar" aria-label="scan progress">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="statHits">0</b><span>hits</span></div>
+          <div class="stat"><b id="statCats">0 / ?</b><span>categories</span></div>
+          <div class="stat"><b id="statModules">0</b><span>modules</span></div>
+          <div class="stat"><b id="statErrors">0</b><span>errors</span></div>
+          <div class="stat"><b id="statElapsed">0.0s</b><span>elapsed</span></div>
+        </div>
+
+        <div class="actions">
+          <button id="stopBtn" class="primary danger">Stop</button>
+          <button id="rescanBtn" class="primary" disabled>Rescan</button>
+          <button id="saveBtn" class="primary" disabled>Save HTML report</button>
+          <button id="txtBtn" class="ghost" disabled>Export TXT</button>
+          <button id="jsonBtn" class="ghost" disabled>Export JSON</button>
+          <button id="historyBtn" class="ghost">History</button>
+          <a class="ghost" href="options.html" target="_blank" rel="noopener">Settings</a>
+        </div>
+        <div id="saveNote" class="save-note"></div>
+
+        <details id="errorBox" class="errors" hidden>
+          <summary id="errorSummary">0 errors</summary>
+          <ul id="errorList"></ul>
+        </details>
+      </section>
+
+      <section id="namesPanel" class="names" hidden>
+        <h2>
+          Possible names
+          <span class="names-note">caller labels and unverified listing matches, not identities</span>
+        </h2>
+        <div id="namesList" class="names-list"></div>
+      </section>
+
+      <section id="historyPanel" class="history" hidden>
+        <div class="history-head">
+          <button id="backBtn" class="ghost small">← back to scan</button>
+          <h2>Saved reports</h2>
+          <span id="historyFolder" class="history-folder"></span>
+          <span class="history-actions">
+            <button id="refreshHistory" class="ghost small">refresh</button>
+            <button id="openFolder" class="primary small">Open folder</button>
+          </span>
+        </div>
+        <div id="historyList" class="history-list"></div>
+        <div id="historyEmpty" class="empty" hidden>
+          No saved reports yet. Finished scans are saved automatically.
+        </div>
+      </section>
+
+      <section class="results">
+        <div class="filters">
+          <input
+            id="search"
+            type="search"
+            placeholder="Filter hits by site, category, url or metadata…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="chips" class="chips"></div>
+        </div>
+        <div id="hitGrid" class="hit-grid"></div>
+        <div id="empty" class="empty" hidden>No hits.</div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>findings are leads, not verdicts. verify before acting on them.</span>
+      <span class="footer-links">
+        <a href="https://github.com/legitbizXYZ/doxxx" target="_blank" rel="noopener">doxxx</a>
+        <span>·</span>
+        <a href="https://research.legitbiz.xyz" target="_blank" rel="noopener">legit{biz} research</a>
+      </span>
+    </footer>
+
+    <script src="common.js"></script>
+    <script src="results.js"></script>
+  </body>
+</html>

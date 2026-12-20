@@ -135,3 +135,35 @@ def test_hudson_findings_are_exported(tmp_path, monkeypatch):
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data[0]["extra"]["stealer_family"] == "RedLine"
     assert data[0]["username"] == "someuser"
+
+
+def test_possible_names_cannot_inject_rich_markup(monkeypatch, capsys):
+    """Caller labels come from remote pages; a stray tag used to crash the run."""
+    monkeypatch.setattr(
+        cli,
+        "run_phone_module_batch",
+        lambda modules, target, config: [
+            Result.taken(site_name="Nomorobo", extra={"classification": "Scam [/likely]"})
+        ],
+    )
+
+    run(monkeypatch, "-ph", "+12125550143", "-m", "nomorobo", "--no-banner")
+
+    out = capsys.readouterr().out
+    assert "Scam [/likely]" in out
+    assert "scan complete" in out
+
+
+def test_dependency_skips_are_not_reported_as_loud_modules(monkeypatch, capsys):
+    monkeypatch.setattr(
+        cli,
+        "run_user_module",
+        lambda modules, target, config: [
+            Result.skipped("Needs a browser", site_name="Beeg"),
+            Result.skipped(site_name="Noisy"),
+        ],
+    )
+
+    run(monkeypatch, "someuser", "-m", "github", "--no-banner")
+
+    assert "1 loud module(s) skipped" in capsys.readouterr().out

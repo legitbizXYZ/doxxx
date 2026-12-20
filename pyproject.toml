@@ -4,8 +4,8 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "doxxx"
-version = "1.7.0.2"
-description = "local-first OSINT in one CLI. usernames, emails, phones — 2,852 modules, recursive pivots, MCP for your agents. {zero keys} {zero telemetry} {zero rent}"
+version = "1.8.0.0"
+description = "local-first OSINT in one CLI. usernames, emails, phones — 3,034 modules, recursive pivots, MCP for your agents. {zero keys} {zero telemetry} {zero rent}"
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [
@@ -30,9 +30,10 @@ keywords = ["osint", "email-osint", "username-osint", "phone-osint", "username-c
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "pytest-anyio", "anyio[trio]", "curl_cffi>=0.7,<1", "mcp>=1.2.0,<2"]
 impersonate = ["curl_cffi>=0.7,<1"]
+browser = ["playwright>=1.40"]
 pdf = ["reportlab>=4.0.0", "pillow>=10.0.0", "svglib>=1.5.0"]
 mcp = ["mcp>=1.2.0,<2"]
-full = ["curl_cffi>=0.7,<1", "reportlab>=4.0.0", "pillow>=10.0.0", "svglib>=1.5.0", "mcp>=1.2.0,<2"]
+full = ["curl_cffi>=0.7,<1", "playwright>=1.40", "reportlab>=4.0.0", "pillow>=10.0.0", "svglib>=1.5.0", "mcp>=1.2.0,<2"]
 
 [project.urls]
 Homepage = "https://research.legitbiz.xyz"
@@ -43,6 +44,7 @@ Issues = "https://github.com/legitbizXYZ/doxxx/issues"
 doxxx = "doxxx.__main__:main"
 doxxx-mcp = "doxxx.mcp.server:main"
 doxxx-track = "doxxx.track.cli:main"
+doxxx-bridge = "doxxx.bridge.native_host:main"
 
 [tool.flit.module]
 name = "doxxx"

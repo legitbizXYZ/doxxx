@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>doxxx</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="pop-head">
+      <img src="icons/icon32.png" alt="" class="pop-icon" />
+      <div>
+        <h1>doxxx<span>.</span></h1>
+        <p>local-first OSINT</p>
+      </div>
+    </header>
+
+    <nav class="menu">
+      <button id="openFolder" class="menu-item">
+        <span class="menu-glyph">▸</span>
+        <span class="menu-text">
+          <b>Open results folder</b>
+          <small id="folderLabel">doxxx-results/ in Downloads</small>
+        </span>
+      </button>
+      <button id="viewReports" class="menu-item">
+        <span class="menu-glyph">▸</span>
+        <span class="menu-text">
+          <b>Saved reports</b>
+          <small>Browse and reopen past scan reports</small>
+        </span>
+      </button>
+      <button id="settings" class="menu-item">
+        <span class="menu-glyph">▸</span>
+        <span class="menu-text">
+          <b>Settings</b>
+          <small>Timeouts, concurrency, auto-save, bridge test</small>
+        </span>
+      </button>
+    </nav>
+
+    <footer class="pop-foot">
+      <span>right-click a username, email or phone to scan</span>
+    </footer>
+
+    <script src="common.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
