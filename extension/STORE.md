@@ -14,12 +14,12 @@ Module counts below are live from this tree (`doxxx.cli.banner.count_modules()`)
 | Field | Limit | Value |
 | :--- | :--- | :--- |
 | **Name** | 75 | `doxxx — OSINT scanner` |
-| **Short description** | 132 | `Right-click any username, email or phone number to scan it with your local doxxx install. Local-first, no cloud, no telemetry.` |
+| **Short description** | 132 | `See what the internet already knows about you. Runs 3,034 checks on a username, email or phone, then shows the hits. 100% local.` |
 | **Category** | — | `Developer Tools` (alternative: `Productivity`) |
 | **Language** | — | English |
 | **Homepage URL** | — | `https://github.com/legitbizXYZ/doxxx` |
 | **Support URL** | — | `https://github.com/legitbizXYZ/doxxx/issues` |
-| **Privacy policy URL** | — | required if you host one; text below |
+| **Privacy policy URL** | — | `https://github.com/legitbizXYZ/doxxx/blob/main/extension/PRIVACY.md` (text below) |
 
 **Keywords / search terms:** OSINT, username search, email lookup, phone number lookup, reconnaissance, footprint, data broker, exposure, privacy audit, people search, profile finder, digital footprint, stealer logs, self audit.
 
@@ -28,88 +28,124 @@ Module counts below are live from this tree (`doxxx.cli.banner.count_modules()`)
 ## Detailed description (paste-ready plain text)
 
 Chrome renders the detailed description as plain text (line breaks only, no
-markdown), so this version uses plain headings and `·` separators.
+markdown), so this version uses `//SECTION` headings and `>>>` bullets, in the
+voice of the unredact.tools Chrome Web Store listing
+(`unredact.tools-ext-fix/docs/chrome-web-store.md`).
 
 ```text
-doxxx is a local-first OSINT scanner for your browser.
+the internet has a better memory than your ex. this is how you find out what it remembers.
 
-Highlight any username, email address or phone number on any page, right-click, and choose "Scan ... with doxxx". The doxxx engine installed on your own computer sweeps its matching modules and streams every hit into a report tab as each category finishes. No cloud, no account, no API key, no open port, no telemetry.
+a username is not a nickname. it is the same key on hundreds of doors. an email address is the receipt for every account you ever made. a phone number is the billing address for your whole digital life. none of it is secret. all of it is scattered across sites that never asked each other for permission.
 
-THE INTERNET HAS A BETTER MEMORY THAN YOUR EX.
+doxxx sweeps the whole trail. right-click a username, email address or phone number on any page, and the scanner already installed on your own machine checks it against its matching modules, streaming every hit into a report tab as each category finishes.
 
-WHAT IT DOES
-- Right-click any selected text to scan it
-- Auto-detects the target: email (user@host.tld), phone (7+ digits, normalized to E.164, US by default or any ISO region) or username
-- Sweeps 3,034 modules: 2,781 username, 223 email and 30 phone checks across 42 categories
-- Streams hits live, category by category, with progress, module count, error count and elapsed time
-- Pulls profile metadata: display name, bio, avatar, UID, follower counts, creation dates, outbound links
-- Filters results by category chip or free-text search across site, category, URL and metadata
-- Every hit links straight to the profile it found
-- Stop a long sweep any time; rescan in one click
-- Errors stay errors: blocked, timed-out or unreachable sites are listed separately and never reported as hits
+no cloud. no account. no api key. no open port. no telemetry.
 
-MODULE COVERAGE
-Username (2,781 modules, 17 categories)
+
+//SCAN ANYTHING YOU SEE
+
+right-click a highlighted username, email or phone number -> "Scan ... with doxxx".
+
+>>> auto-detects what you selected: email (user@host.tld), phone (7+ digits, normalized to E.164, US by default or any ISO region) or username
+>>> 3,034 modules: 2,781 username, 223 email and 30 phone checks across 42 categories
+>>> hits stream in live, category by category, with progress, module count, error count and elapsed time
+>>> profile metadata comes along: display name, bio, avatar, UID, follower counts, creation dates, outbound links
+>>> filter by category chip or free-text search across site, category, URL and metadata
+>>> every hit links straight to the profile it found
+>>> stop a long sweep any time; rescan in one click
+>>> errors stay errors: blocked, timed-out or unreachable sites are listed separately, never reported as hits
+
+
+//WHAT IT SWEEPS
+
+username (2,781 modules, 17 categories)
   community 568 · dev 499 · social 301 · learning 260 · gaming 240 · creative 157 · finance 149 · other 142 · music 132 · entertainment 130 · creator 79 · shopping 57 · adult 43 · dating 12 · donation 7 · political 4 · email 1
 
-Email (223 modules, 20 categories)
+email (223 modules, 20 categories)
   learning 30 · dev 26 · social 19 · shopping 18 · adult 16 · jobs 14 · other 14 · entertainment 13 · creator 12 · dating 11 · news 7 · sports 7 · women_health 6 · community 5 · fitness 5 · gaming 5 · music 5 · crm 4 · travel 4 · hosting 2
 
-Phone (30 modules, 5 categories)
+phone (30 modules, 5 categories)
   people_search 14 · reputation 6 · accounts 4 · info 3 · telecom 3
 
-List every module any time with "doxxx -lu" (usernames), "doxxx -le" (emails) or "doxxx -lp" (phones).
+list every module any time with "doxxx -lu" (usernames), "doxxx -le" (emails) or "doxxx -lp" (phones).
 
-REPORTS
-Every finished scan is saved automatically to your Downloads folder (doxxx-results/ by default):
-- a styled, self-contained HTML report
-- a raw, greppable TXT export
-- JSON on demand
-File names are timestamped and include the target, for example 2026-12-20-1430-username-johndoe.html. You can also save HTML, TXT or JSON manually, or turn auto-save off in settings.
 
-SETTINGS
-- Request timeout (seconds): per-site HTTP timeout, default 15
-- Concurrency: requests in flight at once, default 60, max 500
-- Route: direct (default), Tor, or your saved proxy pool; never falls back to direct
-- Phone region: ISO country code used when a number has no prefix, default US
-- Results folder: subfolder of Downloads, default doxxx-results
-- Auto-save finished scans: on by default
-- Allow loud modules: off by default. Loud checks can notify the target (password-reset emails, SMS prompts). Only enable them on accounts you own or are authorized to test.
-- Skip NSFW modules: off by default
+//REPORTS THAT STAY YOURS
 
-PRIVACY - NO DOXXX SERVER
-The extension talks to doxxx-bridge, a native messaging host installed from the doxxx repository. Chrome launches it locally over stdio: no server, no open port. There is no doxxx backend to send anything to.
-- To check a site, the engine on your computer has to ask that site: a scan sends the username, email or phone number to the sites it checks, from your own IP address or through Tor or your own proxies if you choose
-- Avatars in the report tab are loaded from the sites that host them (off when using Tor or proxies)
-- Nothing is collected by or sent to the developer
-- No analytics, tracking or advertising
-- The URL of the page you were on is written to your report and goes nowhere else
-- Settings live in Chrome sync storage; the pending scan job lives in session storage and disappears when the browser closes
-- Reports are plain files written to your own disk
+every finished scan is saved automatically to your Downloads folder (doxxx-results/ by default):
 
-REQUIREMENTS
-1. Install doxxx on the same machine (pip install doxxx, uv tool install doxxx, brew install legitbizXYZ/tap/doxxx, yay -S doxxx, or nix run)
-2. Register the native host for this extension ID: doxxx-bridge install <extension-id> (add brave, edge, chromium or vivaldi for those browsers). Chrome, Chromium, Brave, Edge and Vivaldi are supported.
-3. Open the extension settings (toolbar icon, then Settings) and press "Test bridge". It should report connected.
+>>> a styled, self-contained HTML report
+>>> a raw, greppable TXT export
+>>> JSON on demand
 
-WORKFLOW EXAMPLE - from a handle in a forum post to a case file
-1. You spot a handle in a post: @johndoe
-2. Highlight it, right-click, "Scan "johndoe" with doxxx"
-3. The report tab opens and streams categories as they finish: dev, social, community ...
-4. Hits appear with avatars and metadata: github.com/johndoe (name, followers), mastodon.social/@johndoe ...
-5. Click the "dev" chip, then search "john" to narrow the list down
-6. Export JSON for your case file, or save the HTML report to share
-7. Take the same handle to the CLI for deeper pivoting: doxxx -u johndoe --cross-scan --hudson
+file names are timestamped and include the target, e.g. 2026-12-20-1430-username-johndoe.html. save HTML, TXT or JSON by hand any time, or turn auto-save off in settings. plain files on your own disk, not a row in somebody else's database.
 
-WHY RIGHT-CLICK
-You are already looking at the page where the handle lives. No copy-paste into a terminal, no truncated selections, and the source URL is recorded in the report.
 
-SCOPE AND RESPONSIBLE USE
-Built for self-auditing, defensive OSINT, incident response and authorized security research. Findings are leads, not verdicts; verify before acting on them. You are responsible for what you scan and how you use the results. Phone people-search modules report only listing presence, listing URLs and official opt-out links, never listing contents, and never bypass anti-bot challenges.
+//TUNE IT
 
-LINKS
-Source and docs: https://github.com/legitbizXYZ/doxxx
-legit{biz} research: https://research.legitbiz.xyz
+>>> request timeout (seconds): per-site HTTP timeout, default 15
+>>> concurrency: requests in flight at once, default 60, max 500
+>>> route: direct (default), Tor, or your saved proxy pool; never falls back to direct
+>>> phone region: ISO country code used when a number has no prefix, default US
+>>> results folder: subfolder of Downloads, default doxxx-results
+>>> auto-save finished scans: on by default
+>>> allow loud modules: off by default. loud checks can notify the target (password-reset emails, SMS prompts). only enable them on accounts you own or are authorized to test.
+>>> skip NSFW modules: off by default
+
+
+//PRIVATE BY DESIGN
+
+>>> no doxxx server. the extension talks to doxxx-bridge, a native messaging host installed from the doxxx repository. Chrome launches it locally over stdio: no server, no open port. there is no doxxx backend to send anything to.
+>>> to check a site, the engine on your computer has to ask that site: a scan sends the username, email or phone number to the sites it checks, from your own IP address or through Tor or your own proxies if you choose
+>>> avatars in the report tab are loaded from the sites that host them (off when using Tor or proxies)
+>>> nothing is collected by or sent to the developer
+>>> no analytics. no tracking. no ads.
+>>> the URL of the page you were on is written to your report and goes nowhere else
+>>> settings live in Chrome sync storage; the pending scan job lives in session storage and disappears when the browser closes
+>>> reports are plain files written to your own disk
+>>> open source: github.com/legitbizXYZ/doxxx
+>>> free. forever.
+
+
+//BEFORE YOU SCAN
+
+1. install doxxx on the same machine (pip install doxxx, uv tool install doxxx, brew install legitbizXYZ/tap/doxxx, yay -S doxxx, or nix run)
+2. register the native host for this extension ID: doxxx-bridge install <extension-id> (add brave, edge, chromium or vivaldi for those browsers). Chrome, Chromium, Brave, Edge and Vivaldi are supported.
+3. open the extension settings (toolbar icon, then Settings) and press "Test bridge". it should report connected.
+
+the extension is a UI. the engine is yours.
+
+
+//FROM A FORUM HANDLE TO A CASE FILE
+
+1. you spot a handle in a post: @johndoe
+2. highlight it, right-click, "Scan "johndoe" with doxxx"
+3. the report tab opens and streams categories as they finish: dev, social, community ...
+4. hits appear with avatars and metadata: github.com/johndoe (name, followers), mastodon.social/@johndoe ...
+5. click the "dev" chip, then search "john" to narrow the list down
+6. export JSON for your case file, or save the HTML report to share
+7. take the same handle to the CLI for deeper pivoting: doxxx -u johndoe --cross-scan --hudson
+
+
+//WHY RIGHT-CLICK
+
+you are already looking at the page where the handle lives. no copy-paste into a terminal, no truncated selections, and the source URL is recorded in the report. the tool comes to the evidence.
+
+
+//SCOPE AND RESPONSIBLE USE
+
+use it on yourself first. self-audits, defensive OSINT, incident response and authorized security research are the point. findings are leads, not verdicts; verify before acting on them. you are responsible for what you scan and how you use the results. phone people-search modules report only listing presence, listing URLs and official opt-out links, never listing contents, and never bypass anti-bot challenges.
+
+
+//GO DEEPER
+
+need recursive pivoting across linked handles, infostealer-log correlation or a PDF dossier? the same engine runs in your terminal:
+
+doxxx -u johndoe --cross-scan --hudson
+doxxx -u johndoe -f pdf
+
+built by legit{biz} --research. we publish the code. we publish the receipts.
+
 ```
 
 ---
@@ -200,7 +236,7 @@ number being looked up. Nothing is sent to the developer.
 7. **Error transparency** — the errors panel: blocked or timed-out sites listed as errors, not hits.
 
 Suggested promo text for the 440×280 tile:
-`Right-click any handle. Scan it locally.` / `3,034 modules · zero cloud · zero telemetry`.
+`right-click any handle. scan it locally.` / `3,034 modules · zero cloud · zero telemetry`.
 
 ---
 
