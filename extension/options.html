@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>doxxx settings</title>
+    <link rel="stylesheet" href="results.css" />
+    <style>
+      .options {
+        max-width: 720px;
+        margin: 34px auto 0;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px 24px;
+        margin-bottom: 18px;
+      }
+      .card h2 {
+        margin: 0 0 4px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--mint);
+        font-family: var(--mono);
+      }
+      .card p.hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 18px;
+      }
+      .field {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        gap: 8px 16px;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .field label {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--fg);
+      }
+      .field .desc {
+        grid-column: 2;
+        color: var(--dim);
+        font-size: 11.5px;
+        margin-top: -6px;
+      }
+      .field select,
+      .field input[type="number"],
+      .field input[type="text"] {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--fg);
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 8px 11px;
+        width: 140px;
+        outline: none;
+      }
+      .field select {
+        width: auto;
+        justify-self: start;
+      }
+      .field select:focus,
+      .field input:focus {
+        border-color: rgba(16, 185, 129, 0.55);
+      }
+      .check {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .check input {
+        accent-color: var(--emerald);
+        width: 15px;
+        height: 15px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .status-pill {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .status-pill.ok {
+        color: var(--mint);
+      }
+      .status-pill.bad {
+        color: var(--rose);
+      }
+      code {
+        font-family: var(--mono);
+        background: rgba(255, 255, 255, 0.06);
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      #extId {
+        user-select: all;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="options.html">doxxx<span>.</span></a>
+      <span class="tagline">extension settings</span>
+    </header>
+
+    <main>
+      <div class="options">
+        <section class="card">
+          <h2>Scan defaults</h2>
+          <p class="hint">Applied to every right-click scan. Changes take effect on the next scan.</p>
+
+          <div class="field">
+            <label for="timeout">Request timeout (s)</label>
+            <input id="timeout" type="number" min="1" max="3600" step="1" />
+            <div class="desc">Per-site HTTP timeout. Lower is faster but noisier. Default 15.</div>
+          </div>
+
+          <div class="field">
+            <label for="concurrency">Concurrency</label>
+            <input id="concurrency" type="number" min="1" max="500" step="1" />
+            <div class="desc">Requests in flight at once. Default 60. Be kind to the sites you scan.</div>
+          </div>
+
+          <div class="field">
+            <label for="route">Route</label>
+            <select id="route">
+              <option value="direct">Direct (your IP address)</option>
+              <option value="tor">Tor (127.0.0.1:9050)</option>
+              <option value="saved">Saved proxy pool</option>
+            </select>
+            <div class="desc">
+              How scans reach the sites. Manage the pool with <code>doxxx proxy</code>. If the route is
+              down the scan stops; it never falls back to direct. Tor needs a longer timeout (25s) and
+              lower concurrency (15).
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="region">Phone region</label>
+            <input id="region" type="text" maxlength="2" placeholder="US" />
+            <div class="desc">ISO 3166-1 alpha-2 code used when a number has no country prefix. Default US.</div>
+          </div>
+
+          <div class="field">
+            <label for="reportFolder">Results folder</label>
+            <input id="reportFolder" type="text" placeholder="doxxx-results" />
+            <div class="desc">
+              Reports are saved under your Downloads folder in this subfolder (HTML + TXT after every
+              scan, JSON on demand).
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Behaviour</label>
+            <div>
+              <label class="check"><input id="autoSave" type="checkbox" /> auto-save finished scans</label>
+              <div class="desc" style="margin: 4px 0 10px">
+                Writes the HTML and raw TXT report into the results folder when a scan completes.
+              </div>
+              <label class="check"><input id="phoneNames" type="checkbox" /> extract names from people-search listings</label>
+              <div class="desc" style="margin: 4px 0 10px">
+                Phone scans only. Fetches listing pages to guess associated names — unverified
+                personal data, so it stays off unless you ask for it.
+              </div>
+              <label class="check"><input id="allowLoud" type="checkbox" /> allow loud modules</label>
+              <div class="desc" style="margin: 4px 0 10px">
+                Loud checks notify the target (forgot-password emails, SMS prompts). Off by default.
+              </div>
+              <label class="check"><input id="noNsfw" type="checkbox" /> skip NSFW modules</label>
+            </div>
+          </div>
+
+          <div class="row">
+            <button id="saveBtn" class="primary">Save settings</button>
+            <span id="saveStatus" class="status-pill"></span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Local bridge</h2>
+          <p class="hint">
+            The extension asks Chrome to launch <code>doxxx-bridge</code> on your machine. No server,
+            no open port. Test it here:
+          </p>
+          <div class="row">
+            <button id="testBtn" class="primary">Test bridge</button>
+            <span id="bridgeStatus" class="status-pill">not tested</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Install the bridge</h2>
+          <p class="hint">
+            Extension ID: <code id="extId">…</code>
+            <button id="copyId" class="ghost small" style="margin-left: 8px">copy</button>
+          </p>
+          <p class="hint">In a terminal, with doxxx installed:</p>
+          <pre
+            style="background: rgba(0, 0, 0, 0.45); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-family: var(--mono); font-size: 12px"
+          >doxxx-bridge install <span id="installId">EXTENSION_ID</span></pre>
+          <p class="hint">
+            This registers the bridge with Chrome. For another browser add <code>chromium</code>,
+            <code>brave</code>, <code>edge</code> or <code>vivaldi</code> at the end.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>doxxx · local-first OSINT · zero telemetry</span>
+      <span class="footer-links"><a href="https://github.com/legitbizXYZ/doxxx" target="_blank" rel="noopener">github</a></span>
+    </footer>
+
+    <script src="common.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

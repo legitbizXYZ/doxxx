@@ -50,6 +50,12 @@ def build_parser() -> ResearchNoirArgumentParser:
         help="Default ISO-2 country code for national-format phone numbers (default: US, e.g. GB, CA, DE)",
     )
     target_section.add_argument(
+        "--phone-names",
+        action="store_true",
+        help="For phone scans, also fetch people-search listings to guess associated names "
+        "(unverified personal data; off by default)",
+    )
+    target_section.add_argument(
         "--email-domains",
         help="Generate emails from username input using named provider scopes (comma-separated)",
     )

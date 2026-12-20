@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "doxxx — OSINT scanner",
+  "short_name": "doxxx",
+  "version": "0.1.0",
+  "description": "Right-click any username, email or phone number to scan it with your local doxxx install. Results open in a report page you can save as HTML.",
+  "minimum_chrome_version": "102",
+  "permissions": ["contextMenus", "nativeMessaging", "storage", "downloads", "downloads.open"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "doxxx",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

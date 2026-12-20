@@ -22,8 +22,8 @@ def validate_txxx(user: str) -> Result:
 
         heading = re.search(r"<h1[^>]*>(.*?)</h1>", response.text, re.DOTALL)
         name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", heading.group(1))).strip() if heading else ""
-        if name and _norm(user) in _norm(name):
-            name = re.sub(r"\s+free pornstar videos\s*$", "", name, flags=re.IGNORECASE)
+        name = re.sub(r"\s+free pornstar videos\s*$", "", name, flags=re.IGNORECASE)
+        if _key(user) and _key(user) == _key(name):
             return Result.taken(extra={"name": name}, url=show_url)
 
         return Result.error("Profile confirmation not found", url=show_url)
@@ -36,5 +36,5 @@ def _title(html_text: str) -> str:
     return re.sub(r"\s+", " ", match.group(1)).strip() if match else ""
 
 
-def _norm(value: str) -> str:
-    return re.sub(r"[\s_-]+", " ", value).strip().lower()
+def _key(value: str) -> str:
+    return re.sub(r"[\W_]+", "", value).lower()

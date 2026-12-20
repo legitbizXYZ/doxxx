@@ -10,6 +10,7 @@
 | `-ph, --phone PHONE`        | Scan a phone number (E.164 or national format via `--region`); `--cross-scan` is ignored and `--hudson`/`--email-domains` are rejected for phones |
 | `-pf, --phone-file FILE`    | Scan multiple phone numbers from file (one per line)        |
 | `--region CC`               | Default 2-letter ISO country code for national-format phone numbers (default: `US`, e.g. `GB`, `CA`, `DE`) |
+| `--phone-names`             | For phone scans, also fetch people-search listings to guess associated names (unverified personal data; off by default). Caller/spam labels from reputation modules are always shown |
 | `--allow-loud`              | Enable scanning sites that may send emails/notifications    |
 | `--no-nsfw`                 | Disable NSFW site scanning                                  |
 | `--hudson, --hudson-scan`   | Check for infostealer intelligence using Hudson Rock's API  |

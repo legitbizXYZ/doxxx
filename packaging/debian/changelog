@@ -2,6 +2,8 @@ doxxx (1.8.0.0-0kali1) kali-dev; urgency=medium
 
   * New upstream release: 13 new adult-category scan modules and an
     optional Playwright browser transport for JavaScript-rendered sites.
+  * Add doxxx-bridge, the native messaging host for the browser extension,
+    and --phone-names.
 
  -- legit{biz} Research <research@legitbiz.xyz>  Sun, 20 Dec 2026 12:00:00 -0500
 

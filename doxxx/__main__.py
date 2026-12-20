@@ -69,12 +69,13 @@ from doxxx.utils.updater_logic import check_for_updates
 from doxxx.core.loud_prompt import check_loud_module_permission
 from doxxx.core import limits
 from doxxx.core.patterns import expand_patterns_random, count_patterns
-from doxxx.core.terminal import strip_terminal_controls
+from doxxx.core.terminal import rich_safe, strip_terminal_controls
 from doxxx.core.proxy import get_proxy_manager
 from doxxx.core.phone import (
     normalize_phone,
     normalize_region,
 )
+from doxxx.core.phone_names import possible_names
 from doxxx.core.phone_orchestrator import (
     run_phone_category_batch,
     run_phone_full_batch,
@@ -514,6 +515,26 @@ def main():
                 )
             )
             
+        if is_phone:
+            name_entries = possible_names(
+                target_results, include_listings=args.phone_names
+            )
+            if name_entries:
+                console.print(
+                    f"\n  [bold {EMERALD}]possible names[/bold {EMERALD}] "
+                    f"[{DIM}](leads, not identities)[/{DIM}]"
+                )
+                for entry in name_entries:
+                    origin = (
+                        "unverified listing"
+                        if entry["origin"] == "listing"
+                        else "label"
+                    )
+                    console.print(
+                        f"  [{FG}]{rich_safe(entry['name'])}[/{FG}] "
+                        f"[{DIM}]· {rich_safe(entry['source'])} · {origin}[/{DIM}]"
+                    )
+
         for r in target_results:
             r.seed_target = target
             
@@ -651,7 +672,10 @@ def main():
     )
     if is_phone:
         print_phone_exposure_summary(results)
-    print_loud_skip_tip(total_skipped)
+    # Skips that carry a reason are not loud ones (a missing optional dependency).
+    print_loud_skip_tip(
+        len([r for r in results if r.status == Status.SKIPPED and not r.has_reason()])
+    )
     proxy_mgr = get_proxy_manager()
     if proxy_mgr is not None:
         print_proxy_summary(proxy_mgr.stats())

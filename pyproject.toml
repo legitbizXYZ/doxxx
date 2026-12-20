@@ -5,7 +5,7 @@ build-backend = "flit_core.buildapi"
 [project]
 name = "doxxx"
 version = "1.8.0.0"
-description = "local-first OSINT in one CLI. usernames, emails, phones — 2,852 modules, recursive pivots, MCP for your agents. {zero keys} {zero telemetry} {zero rent}"
+description = "local-first OSINT in one CLI. usernames, emails, phones — 3,034 modules, recursive pivots, MCP for your agents. {zero keys} {zero telemetry} {zero rent}"
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [
@@ -44,6 +44,7 @@ Issues = "https://github.com/legitbizXYZ/doxxx/issues"
 doxxx = "doxxx.__main__:main"
 doxxx-mcp = "doxxx.mcp.server:main"
 doxxx-track = "doxxx.track.cli:main"
+doxxx-bridge = "doxxx.bridge.native_host:main"
 
 [tool.flit.module]
 name = "doxxx"

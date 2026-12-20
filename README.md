@@ -5,13 +5,13 @@
 ### *the internet has a better memory than your ex — and worse boundaries.*
 
 **the most comprehensive local-first OSINT search tool in a single CLI.**
-*replaces the sherlock + holehe + phoneinfoga + breach-checker duct tape — 3,158 modules, recursive pivoting, fail-closed proxies/Tor, native MCP, and zero rent.*
+*replaces the sherlock + holehe + phoneinfoga + breach-checker duct tape — 3,034 modules, recursive pivoting, fail-closed proxies/Tor, native MCP, and zero rent.*
 
 [![tests](https://github.com/legitbizXYZ/doxxx/actions/workflows/tests-push.yml/badge.svg)](https://github.com/legitbizXYZ/doxxx/actions/workflows/tests-push.yml)
 [![pypi](https://img.shields.io/pypi/v/doxxx?style=flat-square&color=10b981&labelColor=050505)](https://pypi.org/project/doxxx/)
 [![aur](https://img.shields.io/aur/version/doxxx?style=flat-square&color=10b981&labelColor=050505)](https://aur.archlinux.org/packages/doxxx)
-[![vectors](https://img.shields.io/badge/vectors-3%2C158%20modules-34d399?style=flat-square&labelColor=050505)](#01--why-doxxx)
-[![zero-key](https://img.shields.io/badge/zero--key%20free-3%2C154%20%2F%203%2C158-38bdf8?style=flat-square&labelColor=050505)](#04--api-keys--free-first-paid-optional)
+[![vectors](https://img.shields.io/badge/vectors-3%2C034%20modules-34d399?style=flat-square&labelColor=050505)](#01--why-doxxx)
+[![zero-key](https://img.shields.io/badge/zero--key%20free-3%2C030%20%2F%203%2C034-38bdf8?style=flat-square&labelColor=050505)](#04--api-keys--free-first-paid-optional)
 ![python](https://img.shields.io/badge/python-3.10%2B-71717a?style=flat-square&labelColor=050505&logo=python&logoColor=10b981)
 ![license](https://img.shields.io/badge/license-MIT-71717a?style=flat-square&labelColor=050505)
 [![legit{biz} —research](https://img.shields.io/badge/legit%7Bbiz%7D-%E2%80%94research-10b981?style=flat-square&labelColor=050505)](https://research.legitbiz.xyz)
@@ -34,7 +34,7 @@
 
 screw that.
 
-**`doxxx` is the most comprehensive local-first OSINT search tool in a single CLI.** hand it a username, an email address, a phone number, a permutation pattern, or a bulk target list — it auto-detects what you dropped on its desk, sweeps **3,158 scan modules across 42 categories**, extracts rich profile metadata, recursively pivots up to 5 hops across linked handles and exposed emails, correlates infostealer logs, checks 14 US data brokers for direct opt-out links, routes fail-closed through rotating proxy pools or Tor, speaks native MCP to your AI agents, and exports clean JSON, CSV, or Research Noir PDF dossiers.
+**`doxxx` is the most comprehensive local-first OSINT search tool in a single CLI.** hand it a username, an email address, a phone number, a permutation pattern, or a bulk target list — it auto-detects what you dropped on its desk, sweeps **3,034 scan modules across 42 categories**, extracts rich profile metadata, recursively pivots up to 5 hops across linked handles and exposed emails, correlates infostealer logs, checks 14 US data brokers for direct opt-out links, routes fail-closed through rotating proxy pools or Tor, speaks native MCP to your AI agents, and exports clean JSON, CSV, or Research Noir PDF dossiers.
 
 find out how much of you is already out there — before a data broker, an adversary, or someone with a bigger budget does. all on your own metal. `{zero telemetry}`. `{zero subscriptions}`.
 
@@ -42,8 +42,8 @@ find out how much of you is already out there — before a data broker, an adver
 
 | vector | coverage | what `doxxx` actually pulls | keys required? |
 | :--- | :--- | :--- | :--- |
-| **usernames** (`-u`, `-uf`) | **2,899 modules** · 17 categories | account presence + public metadata (names, bios, avatars, UIDs, follower counts, creation dates, outbound links, verified connections) across `community` (606), `dev` (511), `social` (322), `learning` (277), `gaming` (246), `creative` (162), `finance` (153), `other` (146), `music` (136), `entertainment` (135), `creator` (94), `shopping` (57), `adult` (30), `dating` (12), `donation` (7), `political` (4), `email` (1) | **none** (`$0`) |
-| **emails** (`-e`, `-ef`) | **229 modules** · 20 categories | silent registration checks (**178 silent** by default + **51 loud** opt-in via `--allow-loud`) across `learning`, `dev`, `social`, `shopping`, `adult`, `jobs`, `other`, `creator`, `entertainment`, `dating`, `news`, `sports`, `women_health`, `community`, `fitness`, `gaming`, `music`, `crm`, `travel`, `hosting` | **none** (`$0`) |
+| **usernames** (`-u`, `-uf`) | **2,781 modules** · 17 categories | account presence + public metadata (names, bios, avatars, UIDs, follower counts, creation dates, outbound links, verified connections) across `community` (568), `dev` (499), `social` (301), `learning` (260), `gaming` (240), `creative` (157), `finance` (149), `other` (142), `music` (132), `entertainment` (130), `creator` (79), `shopping` (57), `adult` (43), `dating` (12), `donation` (7), `political` (4), `email` (1) | **none** (`$0`) |
+| **emails** (`-e`, `-ef`) | **223 modules** · 20 categories | silent registration checks (**171 silent** by default + **52 loud** opt-in via `--allow-loud`) across `learning`, `dev`, `social`, `shopping`, `adult`, `jobs`, `other`, `creator`, `entertainment`, `dating`, `news`, `sports`, `women_health`, `community`, `fitness`, `gaming`, `music`, `crm`, `travel`, `hosting` | **none** (`$0`) |
 | **email domain probing** (`--email-domains`) | **41 scopes** · **273 domains** | expand any username into candidate addresses across `global`, `usa`, `uk`, `canada`, `germany`, `france`, `japan`, `korea`, `china`, `nordics`, `brazil`, `india`, `australia`, and 28 more regional scopes (or `all`) | **none** (`$0`) |
 | **phone intelligence** (`-ph`, `-pf`) | **30 modules** · 5 categories | offline numbering-plan analysis & passive RFC 6116 ENUM DNS via DoH (`info`: 3), silent account presence with zero SMS/OTP (`accounts`: 4 — Microsoft, Amazon, Facebook, Walmart), privacy-preserving exposure checks & direct official opt-out links across 14 US data brokers (`people_search`: 14), free community spam/robocall reputation (`reputation`: 5 free), plus optional BYOK carrier/VoIP/fraud lookups (`telecom`: 3, `reputation`: 1) | **26 free** · 4 optional BYOK |
 | **recursive graph pivoting** (`--cross-scan`) | **4 pivot directions** · up to 5 hops | mines handles, verified OAuth/`rel="me"` links, bio URLs, and exposed emails; sweeps new targets and scores every hit (`confirmed`, `likely`, `candidate`, `conflicting`) | **none** (`$0`) |
@@ -61,8 +61,8 @@ each of these projects earned its place in the OSINT toolkit (and `doxxx` itself
 
 | capability | `sherlock` / `maigret` | `holehe` | `phoneinfoga` | `user-scanner` (upstream) | **`doxxx`** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **username recon + metadata** | yes | — | — | yes | **2,899 modules + metadata** |
-| **email recon (silent default)** | — | yes | — | yes | **229 modules** (178 silent / 51 opt-in loud) |
+| **username recon + metadata** | yes | — | — | yes | **2,781 modules + metadata** |
+| **email recon (silent default)** | — | yes | — | yes | **223 modules** (171 silent / 52 opt-in loud) |
 | **phone OSINT (zero SMS/OTP)** | — | — | yes | — | **30 modules** (info, ENUM, accounts, 14 brokers, spam, BYOK) |
 | **data-broker opt-out links** | — | — | — | — | **14 US brokers** (`Listed` + official removal URLs) |
 | **bare-target auto-detection** | — | — | — | — | **yes** (email / phone / handle) |
@@ -93,6 +93,7 @@ uv tool install doxxx
 pip install "doxxx[mcp]"
 pip install "doxxx[pdf]"
 pip install "doxxx[mcp,pdf]"
+pip install "doxxx[browser]"    # Playwright, for the few JavaScript-only sites (needs Chrome)
 
 # straight from GitHub
 uv tool install git+https://github.com/legitbizXYZ/doxxx
@@ -101,11 +102,20 @@ uv tool install git+https://github.com/legitbizXYZ/doxxx
 nix run github:legitbizXYZ/doxxx/main -- --help
 ```
 
-installing `doxxx` registers three binaries on your `PATH`:
+installing `doxxx` registers four binaries on your `PATH`:
 
 - `doxxx` — main OSINT reconnaissance CLI + `doxxx proxy` pool manager
 - `doxxx-mcp` — stdio Model Context Protocol server (requires `doxxx[mcp]`)
 - `doxxx-track` — companion competitor price tracker
+- `doxxx-bridge` — native messaging host for the [browser extension](extension/README.md)
+
+### browser extension
+
+right-click a username, email or phone number on any page and scan it with your local `doxxx`. load the [`extension/`](extension/README.md) folder at `chrome://extensions`, then register the bridge:
+
+```bash
+doxxx-bridge install <extension-id>          # or: ... brave | edge | chromium | vivaldi
+```
 
 ---
 
@@ -115,9 +125,9 @@ you don't even have to memorize the target flags. throw a handle, an email, or a
 
 ```bash
 # auto-detected bare targets
-doxxx johndoe@gmail.com                  # detected -> email (229 modules)
+doxxx johndoe@gmail.com                  # detected -> email (223 modules)
 doxxx "+1 212 555 0143"                  # detected -> phone (30 modules)
-doxxx johndoe                            # detected -> username (2,899 modules)
+doxxx johndoe                            # detected -> username (2,781 modules)
 doxxx @12345678                          # leading @ forces username (not phone)
 
 # explicit targets, regions & bulk lists
@@ -133,8 +143,8 @@ doxxx -e johndoe@gmail.com --cross-scan  # email -> handles -> secondary emails
 doxxx -e johndoe@gmail.com --hudson      # check Hudson Rock stealer logs
 
 # inspect the arsenal
-doxxx -lu                                # list all 2,899 username modules
-doxxx -le                                # list all 229 email modules (+ loud tags)
+doxxx -lu                                # list all 2,781 username modules
+doxxx -le                                # list all 223 email modules (+ loud tags)
 doxxx -lp                                # list all 30 phone modules
 doxxx --list-email-domains               # list all 41 email domain scopes (273 domains)
 ```
@@ -145,20 +155,20 @@ by default, `doxxx` prints **hits only** (keeping terminal output surgical). pas
 
 ## [04] // api keys — free first, paid optional
 
-most OSINT tools ask for a credit card before they check a single handle. `doxxx` flips the script: **3,154 of 3,158 modules run at `$0` with zero signups**, free-tier keys unlock live VoIP/fraud/carrier telemetry on phone scans, and pay-as-you-go stays strictly optional for carrier-grade `MCC`/`MNC` resolution.
+most OSINT tools ask for a credit card before they check a single handle. `doxxx` flips the script: **3,030 of 3,034 modules run at `$0` with zero signups**, free-tier keys unlock live VoIP/fraud/carrier telemetry on phone scans, and pay-as-you-go stays strictly optional for carrier-grade `MCC`/`MNC` resolution.
 
 ### the key ladder (free options on top)
 
 | priority | tier | service | env var / `config.json` key | free quota & card? | what it unlocks in `doxxx` |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| **0** | **`[FREE · ZERO-KEY]`** | **built-in `doxxx` stack** (3,154 modules + Hudson Rock + Tor + `doxxx proxy fetch`) | *none* | **unlimited · `$0` · no signup** | all 2,899 username modules, all 229 email modules, 26/30 phone modules (offline `numberinfo` & `numberingplan`, passive `enum_dns`, silent Microsoft/Amazon/Facebook/Walmart account checks, 14 data-broker exposure & opt-out checks, 5 community spam-reputation checks), `--cross-scan`, `--hudson`, `doxxx-mcp`, `doxxx-track` |
+| **0** | **`[FREE · ZERO-KEY]`** | **built-in `doxxx` stack** (3,030 modules + Hudson Rock + Tor + `doxxx proxy fetch`) | *none* | **unlimited · `$0` · no signup** | all 2,781 username modules, all 223 email modules, 26/30 phone modules (offline `numberinfo` & `numberingplan`, passive `enum_dns`, silent Microsoft/Amazon/Facebook/Walmart account checks, 14 data-broker exposure & opt-out checks, 5 community spam-reputation checks), `--cross-scan`, `--hudson`, `doxxx-mcp`, `doxxx-track` |
 | **1** | **`[FREE · BEST FIRST KEY]`** | **[IPQualityScore](https://www.ipqualityscore.com/create-account)** (`reputation/ipqualityscore`) | `IPQS_API_KEY` / `ipqs_api_key` | **~1,000 lookups/mo** (~35/day shared pool) · no upfront paid plan | **highest-ROI free phone key.** live active-line check, carrier, line type, `VOIP` & `prepaid` flags, `fraud_score`, `risky`, `recent_abuse`, `spammer`, `leaked`, `do_not_call`, city/region (never scrapes owner names) |
 | **2** | **`[FREE]`** | **[Numverify / APILayer](https://numverify.com/product)** (`telecom/numverify`) | `NUMVERIFY_API_KEY` / `numverify_api_key` | **100 lookups/mo** · free forever · **no credit card** | live carrier lookup, line type (`mobile`, `landline`, `voip`), country/location, international & local formatting *(set `NUMVERIFY_USE_HTTP=1` if on a legacy HTTP-only free plan)* |
 | **3** | **`[FREE]`** | **[AbstractAPI Phone](https://app.abstractapi.com/users/signup)** (`telecom/abstractapi`) | `ABSTRACTAPI_PHONE_KEY` / `abstractapi_phone_key` | **100 free lookups** · **no credit card** | independent second-opinion validation for carrier, line type, location, and format normalization |
 | **4** | **`[TRIAL / PAYG]`** | **[Twilio Lookup v2](https://www.twilio.com/try-twilio)** (`telecom/twilio`) | `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN` / `twilio_account_sid`, `twilio_auth_token` | **free trial** (no card, includes trial units) · then ~$0.008/lookup | carrier-grade `line_type_intelligence`: authoritative carrier name, mobile/landline/fixed-VoIP/non-fixed-VoIP, `MCC` & `MNC` network codes (never requests personal caller names) |
 
 > **the `$0` upgrade order:**
-> 1. **0 signups (`$0`):** run `doxxx` out of the box — 3,154 modules work immediately.
+> 1. **0 signups (`$0`):** run `doxxx` out of the box — 3,030 modules work immediately.
 > 2. **1 free key (`$0`):** grab **`IPQS_API_KEY`** first — turns a bare phone number into an active-line + carrier + VoIP + prepaid + spam/fraud + leaked-number signal.
 > 3. **2 more free keys (`$0`, no card):** add **`NUMVERIFY_API_KEY`** + **`ABSTRACTAPI_PHONE_KEY`** for independent carrier cross-verification. leave Twilio for high-stakes ported-number `MCC`/`MNC` audits.
 
@@ -462,7 +472,7 @@ hard-won tricks from the actual codebase — none of this is generic filler:
 5. **10 or fewer `-m` modules auto-enable `--all`.**
    running `doxxx -u johndoe -m github,reddit,x` automatically shows `Found`, `Not Found`, and `Error` verdicts without typing `--all` — so you immediately know whether a miss was a clean 404 or a blocked request.
 6. **narrow first, sweep second.**
-   `-c` and `-m` narrow `--cross-scan` too (`doxxx -u johndoe -c dev,social --cross-scan`). starting with `-c dev,social` turns a 3,158-module sweep into a 3-second surgical check before you commit to a full run.
+   `-c` and `-m` narrow `--cross-scan` too (`doxxx -u johndoe -c dev,social --cross-scan`). starting with `-c dev,social` turns a 3,034-module sweep into a 3-second surgical check before you commit to a full run.
 7. **use `@` to force numeric usernames, and `--region` for national phones.**
    bare targets like `doxxx 2125550143` auto-detect as phone numbers. prefix with `@` (`doxxx @2125550143`) whenever a handle is all digits. for non-US national numbers without a leading `+`, pass `--region` (e.g. `--region GB` or `--region DE`).
 8. **separate pure offline phone parsing from network queries.**
