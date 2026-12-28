@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>doxxx engine</title>
+  <welcome file="welcome.html" mime-type="text/html"/>
+  <conclusion file="conclusion.html" mime-type="text/html"/>
+  <options customize="never" require-scripts="false" rootVolumeOnly="false" hostArchitectures="arm64,x86_64"/>
+  <domains enable_currentUserHome="true" enable_localSystem="false" enable_anywhere="false"/>
+  <installation-check script="rightProcessor()"/>
+  <script><![CDATA[
+    function rightProcessor() {
+      var wanted = "@ARCH@";
+      // sysctl reports the real processor even when Installer runs under Rosetta.
+      var found = system.sysctl("hw.optional.arm64") == 1 ? "arm64" : "x64";
+      if (found == wanted) return true;
+      my.result.title = "This download is for a different Mac";
+      my.result.message = "Your Mac needs doxxx-mac-" + found + ".pkg. You opened doxxx-mac-" + wanted + ".pkg.";
+      my.result.type = "Fatal";
+      return false;
+    }
+  ]]></script>
+  <choices-outline><line choice="engine"/></choices-outline>
+  <choice id="engine" title="doxxx engine"><pkg-ref id="xyz.legitbiz.doxxx.engine"/></choice>
+  <pkg-ref id="xyz.legitbiz.doxxx.engine" version="@VERSION@">engine.pkg</pkg-ref>
+</installer-gui-script>

@@ -17,38 +17,59 @@ selection ──right click──▶ extension ──native messaging──▶ d
 
 ## Install
 
-### 1. Install doxxx with the bridge
+1. Add [doxxx from the Chrome Web Store](https://chromewebstore.google.com/detail/kjicfaknpcanlhbifmogmcoaocipeggk).
+2. Install the engine that does the scanning. The extension offers the right download, or pick one:
 
-From the repo root:
+   | computer | download |
+   | --- | --- |
+   | Mac with Apple silicon | [doxxx-mac-arm64.pkg](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-mac-arm64.pkg) |
+   | Mac with Intel | [doxxx-mac-x64.pkg](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-mac-x64.pkg) |
+   | Windows 10 or 11 | [doxxx-windows-x64.exe](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-windows-x64.exe) |
+   | Linux | use the command line, below |
+
+3. Go back to the browser. The extension connects by itself and starts the scan that was waiting.
+
+The engine installs for your account only and needs no admin rights. It carries its own copy of
+Python and connects Chrome, Chromium, Brave, Edge and Vivaldi, whichever you have. If you add a
+browser later, run the installer again. Checksums are in `SHA256SUMS` on the
+[release page](https://github.com/legitbizXYZ/doxxx/releases/latest).
+
+**Windows may show a SmartScreen warning**, because each release is new to it. The publisher shown
+should be legit{biz}'s signing name. If it says "Unknown publisher", don't run the file: download it
+again from the release page.
+
+**Updates:** the extension shows a line when a newer engine is out. Run the new installer over the
+old one.
+
+**Uninstall:** on a Mac, open `Uninstall doxxx` in the Applications folder inside your home folder.
+On Windows, use Settings → Apps. Settings in `~/.config/doxxx` and saved reports are kept.
+
+### With the command line
+
+```bash
+pip install doxxx                            # or: uv tool install doxxx / brew install legitbizXYZ/tap/doxxx
+doxxx-bridge install                         # Chrome
+doxxx-bridge install --detected              # every supported browser found
+doxxx-bridge uninstall                       # remove what this installation registered
+```
+
+This works on macOS, Linux and Windows and needs no admin rights. The last install wins: running
+this after the engine installer points the browser at your CLI, and the reverse.
+
+### From a clone
+
+Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick this
+`extension/` folder. An unpacked extension has its own ID, so register it by name:
 
 ```bash
 pip install -e .
-# or: uv tool install doxxx   /   brew install legitbizXYZ/tap/doxxx
+doxxx-bridge install <extension-id> [browser]
 ```
 
-This provides the `doxxx-bridge` executable (also usable as
-`python -m doxxx.bridge.native_host`).
+### Check it
 
-### 2. Load the extension
-
-1. Open `chrome://extensions`.
-2. Enable **Developer mode** (top right).
-3. Click **Load unpacked** and pick this `extension/` folder.
-4. Copy the extension ID shown on the card (32 letters, e.g. `abcdefghijklmnop...`).
-
-### 3. Register the native host
-
-```bash
-doxxx-bridge install <extension-id>          # Chrome
-doxxx-bridge install <extension-id> brave    # or chromium, edge, vivaldi
-```
-
-This works on macOS, Linux and Windows. It writes a host manifest pointing at `doxxx-bridge`. It needs no admin rights.
-
-### 4. Check it
-
-Open the extension's **Settings** page (toolbar icon → **Settings**) and press **Test bridge**.
-It should report `connected · doxxx <version> · python <version>`.
+The extension's **Settings** page (toolbar icon → **Settings**) should say
+`connected · doxxx <version> · python <version>`.
 
 ## Use
 
@@ -148,6 +169,7 @@ extension/
   manifest.json      MV3 manifest (contextMenus, nativeMessaging, storage, downloads, downloads.open)
   background.js      creates the right-click menu, opens the results tab
   common.js          defaults and report-folder helpers shared by all pages
+  engine.js          engine download, connection check, setup card and update line
   popup.html/js/css  toolbar menu: open folder, saved reports, settings
   results.html/js/css  streaming results UI, history view, HTML/TXT/JSON export
   options.html/js    scan defaults + bridge test
@@ -158,18 +180,19 @@ doxxx/bridge/
   protocol.py        Chrome native messaging framing
   scanner.py         category-by-category streaming scan runner
   native_host.py     stdio host entry point (doxxx-bridge)
-  install.py         doxxx-bridge install
+  install.py         doxxx-bridge install / uninstall
+packaging/installer/ builds the Mac and Windows engine installers
 ```
 
 ## Troubleshooting
 
-- **"native messaging host not found"** — the host manifest is missing or points at a
-  deleted executable. Re-run `doxxx-bridge install` with the current extension ID, then reload
-  the extension. Unpacked extensions keep their ID as long as the folder path is unchanged.
-- **"Access to the specified native messaging host is forbidden"** — the manifest's
-  `allowed_origins` has an old extension ID. Re-run the installer.
-- **Bridge test fails with an import error** — `doxxx-bridge` must run in the same Python
-  environment where the `doxxx` package is installed.
+- **"get the doxxx engine" although it's installed** — this browser isn't connected yet. Run the
+  engine installer again, or `doxxx-bridge install --detected` with the CLI.
+- **"the engine is linked to another copy of this extension"** — the registration names a different
+  extension ID. The installer connects the Chrome Web Store version; for an unpacked one, run
+  `doxxx-bridge install <extension-id>`.
+- **"the engine didn't start"** — reinstall it. With the CLI, `doxxx-bridge` must run in the Python
+  environment where `doxxx` is installed.
 - **Chrome doesn't see the manifest after install** — fully quit and reopen the browser, or
   reload the extension on `chrome://extensions`.
 

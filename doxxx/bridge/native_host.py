@@ -2,8 +2,8 @@
 
 Chrome launches this executable (installed as ``doxxx-bridge``) when the
 extension calls ``chrome.runtime.connectNative("com.doxxx.bridge")`` and
-speaks framed JSON over stdin/stdout. ``doxxx-bridge install <extension-id>``
-registers it with the browser.
+speaks framed JSON over stdin/stdout. ``doxxx-bridge install`` registers it
+with the browser.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def main() -> None:
     Chrome passes the extension's origin as the first argument and always
     connects stdin to a pipe.
     """
-    if sys.argv[1:2] and sys.argv[1] in ("install", "-h", "--help") or sys.stdin.isatty():
+    if sys.argv[1:2] and sys.argv[1] in ("install", "uninstall", "-h", "--help") or sys.stdin.isatty():
         from doxxx.bridge.install import run
 
         sys.exit(run(sys.argv[1:]))

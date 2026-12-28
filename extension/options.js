@@ -53,37 +53,29 @@ async function save() {
   setTimeout(() => setSaveStatus(""), 1800);
 }
 
-function testBridge() {
+function engineConnected(pong) {
+  setBridgeStatus(`connected · doxxx ${pong.version} · python ${pong.python}`, "ok");
+  showEngineUpdate(document.querySelector(".options"), pong.version);
+}
+
+async function testBridge() {
   setBridgeStatus("connecting…");
-  let port;
   try {
-    port = chrome.runtime.connectNative(HOST);
+    engineConnected(await pingEngine());
+    document.querySelector(".engine-card")?.remove();
   } catch (error) {
-    setBridgeStatus(`failed: ${error.message || error}`, "bad");
-    return;
+    setBridgeStatus(`failed: ${error.message}`, "bad");
+    // A card that is already up keeps checking by itself.
+    if (!document.querySelector(".engine-card")) {
+      showEngineCard(document.querySelector(".options"), engineProblem(error.message), engineConnected);
+    }
   }
-  let answered = false;
-  port.onMessage.addListener((message) => {
-    if (message.type === "pong") {
-      answered = true;
-      setBridgeStatus(`connected · doxxx ${message.version} · python ${message.python}`, "ok");
-      port.disconnect();
-    }
-  });
-  port.onDisconnect.addListener(() => {
-    const error = chrome.runtime.lastError;
-    if (!answered) {
-      setBridgeStatus(`failed: ${error ? error.message : "no response"}`, "bad");
-    }
-  });
-  port.postMessage({ id: crypto.randomUUID(), action: "ping" });
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   await load();
   const id = chrome.runtime.id;
   $("extId").textContent = id;
-  $("installId").textContent = id;
   $("copyId").addEventListener("click", async () => {
     await navigator.clipboard.writeText(id);
     $("copyId").textContent = "copied";
@@ -91,4 +83,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("saveBtn").addEventListener("click", save);
   $("testBtn").addEventListener("click", testBridge);
+  testBridge();
 });

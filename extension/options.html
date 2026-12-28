@@ -201,21 +201,9 @@
             <button id="testBtn" class="primary">Test bridge</button>
             <span id="bridgeStatus" class="status-pill">not tested</span>
           </div>
-        </section>
-
-        <section class="card">
-          <h2>Install the bridge</h2>
-          <p class="hint">
+          <p class="hint" style="margin: 18px 0 0">
             Extension ID: <code id="extId">…</code>
             <button id="copyId" class="ghost small" style="margin-left: 8px">copy</button>
-          </p>
-          <p class="hint">In a terminal, with doxxx installed:</p>
-          <pre
-            style="background: rgba(0, 0, 0, 0.45); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-family: var(--mono); font-size: 12px"
-          >doxxx-bridge install <span id="installId">EXTENSION_ID</span></pre>
-          <p class="hint">
-            This registers the bridge with Chrome. For another browser add <code>chromium</code>,
-            <code>brave</code>, <code>edge</code> or <code>vivaldi</code> at the end.
           </p>
         </section>
       </div>
@@ -227,6 +215,7 @@
     </footer>
 
     <script src="common.js"></script>
+    <script src="engine.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

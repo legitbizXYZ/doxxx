@@ -111,11 +111,19 @@ installing `doxxx` registers four binaries on your `PATH`:
 
 ### browser extension
 
-right-click a username, email or phone number on any page and scan it with your local `doxxx`. load the [`extension/`](extension/README.md) folder at `chrome://extensions`, then register the bridge:
+right-click a username, email or phone number on any page and scan it from your own machine. no terminal needed:
+
+1. add [doxxx from the Chrome Web Store](https://chromewebstore.google.com/detail/kjicfaknpcanlhbifmogmcoaocipeggk) (Chrome, Brave, Edge, Vivaldi or Chromium).
+2. install the engine: [Mac, Apple silicon](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-mac-arm64.pkg) · [Mac, Intel](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-mac-x64.pkg) · [Windows](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-windows-x64.exe). the extension connects by itself.
+
+already have the CLI? connect it instead:
 
 ```bash
-doxxx-bridge install <extension-id>          # or: ... brave | edge | chromium | vivaldi
+doxxx-bridge install                         # Chrome
+doxxx-bridge install --detected              # every supported browser found
 ```
+
+details, uninstall steps and unpacked builds: [extension/README.md](extension/README.md).
 
 ---
 

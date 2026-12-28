@@ -1,0 +1,218 @@
+name: Engine installers
+
+# Pull requests build and test unsigned installers. Releases: push the tag, create
+# the GitHub release as a DRAFT, run this workflow with the tag, then publish the
+# draft. "latest" links follow the newest published release, so it must already
+# have its installers.
+on:
+  pull_request:
+    paths:
+      - "packaging/installer/**"
+      - "doxxx/bridge/**"
+      - "pyproject.toml"
+      - ".github/workflows/installers.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v1.9.0.0 (its release must be a draft)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    environment: ${{ github.event_name == 'workflow_dispatch' && 'installer-signing' || '' }}
+    permissions:
+      contents: read
+      id-token: write # Azure login, for signing on Windows
+    env:
+      SIGNED: ${{ github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: mac-arm64, runner: macos-15, arch: arm64, file: doxxx-mac-arm64.pkg }
+          - { target: mac-x64, runner: macos-15-intel, arch: x64, file: doxxx-mac-x64.pkg }
+          - { target: windows-x64, runner: windows-2025, arch: x64, file: doxxx-windows-x64.exe }
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || '' }}
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          python-version: "3.13"
+
+      - name: Read the version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version=$(uv run --no-project python -c "import json; print(json.load(open('doxxx/version.json'))['version'])" | tr -d '\r')
+          if [[ $SIGNED == true && $TAG != "v$version" ]]; then
+            echo "tag $TAG doesn't match version $version" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build the engine
+        run: |
+          uv build --wheel -o build/dist
+          uv run --no-project python packaging/installer/build_bundle.py \
+            --target ${{ matrix.target }} --wheel build/dist/*.whl --out build/bundle
+
+      - name: Test the engine
+        run: |
+          case $RUNNER_OS in macOS) launcher=doxxx-bridge ;; *) launcher=doxxx-bridge.cmd ;; esac
+          uv run --no-project python packaging/installer/smoke.py "build/bundle/$launcher" --version "$VERSION"
+
+      - name: Test the package scripts
+        if: runner.os == 'macOS'
+        run: |
+          # conftest.py needs doxxx's dependencies; these tests don't.
+          uv run --no-project --with pytest pytest -q --noconftest tests/test_installer_bundle.py
+          command -v shellcheck >/dev/null || brew install --quiet shellcheck
+          shellcheck packaging/installer/macos/*.sh packaging/installer/macos/*.command packaging/installer/macos/scripts/*
+
+      # ---- macOS ----
+      - name: Load the Apple certificates
+        if: runner.os == 'macOS' && env.SIGNED == 'true'
+        env:
+          APP_CERT: ${{ secrets.APPLE_APPLICATION_CERT_P12 }}
+          INSTALLER_CERT: ${{ secrets.APPLE_INSTALLER_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$APP_CERT" | base64 -d > "$RUNNER_TEMP/app.p12"
+          printf '%s' "$INSTALLER_CERT" | base64 -d > "$RUNNER_TEMP/installer.p12"
+          printf '%s' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          for cert in app installer; do
+            security import "$RUNNER_TEMP/$cert.p12" -P "$CERT_PASSWORD" -k "$keychain" \
+              -T /usr/bin/codesign -T /usr/bin/productbuild
+          done
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          xcrun notarytool store-credentials doxxx-notary --key "$RUNNER_TEMP/notary.p8" \
+            --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER"
+          rm "${RUNNER_TEMP:?}/app.p12" "${RUNNER_TEMP:?}/installer.p12" "${RUNNER_TEMP:?}/notary.p8"
+          identity() { security find-identity -v "$keychain" | sed -n "s/.*\"\($1: .*\)\"/\1/p" | head -1; }
+          {
+            echo "APP_IDENTITY=$(identity 'Developer ID Application')"
+            echo "INSTALLER_IDENTITY=$(identity 'Developer ID Installer')"
+            echo "NOTARY_PROFILE=doxxx-notary"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the package
+        if: runner.os == 'macOS'
+        run: |
+          if [[ $SIGNED == true && ( -z ${APP_IDENTITY:-} || -z ${INSTALLER_IDENTITY:-} ) ]]; then
+            echo "a Developer ID certificate is missing" >&2
+            exit 1
+          fi
+          packaging/installer/macos/build.sh build/bundle ${{ matrix.arch }} "$VERSION" "build/out/${{ matrix.file }}"
+
+      - name: Check the signature
+        if: runner.os == 'macOS' && env.SIGNED == 'true'
+        run: |
+          pkgutil --check-signature "build/out/${{ matrix.file }}"
+          spctl -a -vv -t install "build/out/${{ matrix.file }}"
+          xcrun stapler validate "build/out/${{ matrix.file }}"
+
+      - name: Install, use, upgrade and uninstall
+        if: runner.os == 'macOS'
+        run: packaging/installer/macos/check.sh "build/out/${{ matrix.file }}" "$VERSION"
+
+      # ---- Windows ----
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3
+        if: runner.os == 'Windows' && env.SIGNED == 'true'
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Signing itself only runs for releases, so prove the calls here first.
+      - name: Test the signing scripts
+        if: runner.os == 'Windows' && env.SIGNED != 'true'
+        shell: pwsh
+        run: packaging\installer\windows\check-signing.ps1 build\bundle
+
+      - name: Build the installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          SIGNING_ENDPOINT: ${{ vars.SIGNING_ENDPOINT }}
+          SIGNING_ACCOUNT: ${{ vars.SIGNING_ACCOUNT }}
+          SIGNING_PROFILE: ${{ vars.SIGNING_PROFILE }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sign = "$PWD\packaging\installer\windows\sign.ps1"
+          $options = @("/DVersion=$env:VERSION", "/DBundle=$PWD\build\bundle", "/O$PWD\build\out")
+          if ($env:SIGNED -eq 'true') {
+            Install-Module ArtifactSigning -RequiredVersion 0.1.22 -Force -Repository PSGallery
+            packaging\installer\windows\sign-bundle.ps1 build\bundle
+            # $q is a quote and $f the file, filled in by Inno Setup.
+            $options += '/DSign', "/Ssigntool=pwsh -NoProfile -File `$q$sign`$q `$f"
+          }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp @options packaging\installer\windows\doxxx.iss
+          if ($LASTEXITCODE) { throw 'Inno Setup failed' }
+
+      - name: Check the signature
+        if: runner.os == 'Windows' && env.SIGNED == 'true'
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature "build\out\${{ matrix.file }}"
+          $signature | Format-List Status, SignerCertificate
+          if ($signature.Status -ne 'Valid') { throw 'the installer is not signed' }
+
+      - name: Install, use, upgrade and uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: packaging\installer\windows\check.ps1 "$PWD\build\out\${{ matrix.file }}" $env:VERSION
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.SIGNED == 'true' && 'signed' || 'UNSIGNED-test-only' }}-${{ matrix.target }}
+          path: build/out/${{ matrix.file }}
+          if-no-files-found: error
+
+  attach:
+    name: Attach to the draft release
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: signed-*
+          path: installers
+          merge-multiple: true
+
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ $(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft) != true ]]; then
+            echo "$TAG is not a draft release; published installers are never replaced" >&2
+            exit 1
+          fi
+          cd installers
+          files=(doxxx-mac-arm64.pkg doxxx-mac-x64.pkg doxxx-windows-x64.exe)
+          sha256sum "${files[@]}" | tee SHA256SUMS
+          gh release upload "$TAG" "${files[@]}" SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"

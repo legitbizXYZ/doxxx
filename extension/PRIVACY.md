@@ -1,7 +1,7 @@
 # doxxx extension privacy policy
 
 applies to: the doxxx browser extension for Chrome, Chromium, Brave, Edge and Vivaldi.
-effective: 2026-12-20. contact: research@legitbiz.xyz.
+effective: 2026-12-28. contact: research@legitbiz.xyz.
 
 ## the short version
 
@@ -27,6 +27,12 @@ of the page you were on is stored only in your report.
 - saved reports (html, txt, json): your downloads folder (`doxxx-results/` by
   default), on your own disk.
 - nothing is sent to the developer, because there is no server to send it to.
+
+## downloading the engine
+
+the scanner is a separate download. the extension links to it on GitHub and downloads nothing
+itself. if you click the link, GitHub handles that request under its own privacy policy. checking
+whether the engine is installed or out of date happens on your computer.
 
 ## permissions, and why
 

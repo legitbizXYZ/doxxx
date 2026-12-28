@@ -1,0 +1,16 @@
+#!/bin/sh
+# Clear the previous engine so retired modules and old libraries don't linger.
+# $2 is the home folder the package installs into.
+set -eu
+engine="$2/Library/Application Support/doxxx"
+
+# Only processes whose program is inside the install folder; a pip or Homebrew
+# bridge has a different path.
+# ps escapes accented folder names outside a UTF-8 locale.
+LC_ALL=en_US.UTF-8 /bin/ps -axo pid=,comm= | while read -r pid program; do
+  case $program in
+    "$engine"/python/*) kill "$pid" 2>/dev/null || true ;;
+  esac
+done
+
+rm -rf "$engine/python"

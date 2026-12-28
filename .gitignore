@@ -19,3 +19,8 @@ docs/local/
 # Tooling
 rm_cache.py
 .playwright-mcp/
+
+# Installer builds
+packaging/installer/build/
+.superpowers/
+.claude/worktrees/

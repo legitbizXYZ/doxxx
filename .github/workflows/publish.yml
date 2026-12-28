@@ -27,7 +27,7 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           uv run --no-project python - <<'PY'
-          import json, os, tomllib
+          import json, os, re, tomllib
 
           with open("pyproject.toml", "rb") as f:
               pyproject_ver = tomllib.load(f)["project"]["version"]
@@ -39,6 +39,13 @@ jobs:
               f"Version mismatch: pyproject.toml={pyproject_ver!r} vs doxxx/version.json={json_ver!r}"
           )
 
+          with open("extension/engine.js", encoding="utf-8") as f:
+              engine_ver = re.search(r'^const ENGINE_VERSION = "(.+)";$', f.read(), re.M)[1]
+
+          assert engine_ver == pyproject_ver, (
+              f"Version mismatch: extension/engine.js={engine_ver!r} vs pyproject.toml={pyproject_ver!r}"
+          )
+
           tag = os.environ.get("RELEASE_TAG", "")
           if tag:
               tag_ver = tag.lstrip("v")
@@ -48,6 +55,18 @@ jobs:
 
           print(f"Verified version: {pyproject_ver}")
           PY
+
+      # The extension's download buttons point at the newest published release.
+      - name: Verify the installers are attached
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          attached=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
+          for file in doxxx-mac-arm64.pkg doxxx-mac-x64.pkg doxxx-windows-x64.exe SHA256SUMS; do
+            grep -qxF "$file" <<<"$attached" || { echo "$file is missing: run installers.yml with $TAG before publishing" >&2; exit 1; }
+          done
 
       - name: Run test suite
         run: |

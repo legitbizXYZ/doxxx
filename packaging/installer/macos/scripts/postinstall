@@ -1,0 +1,5 @@
+#!/bin/sh
+# Connect every supported browser. A failure here fails the install.
+set -eu
+engine="$2/Library/Application Support/doxxx"
+HOME=$2 "$engine/doxxx-bridge" install --detected

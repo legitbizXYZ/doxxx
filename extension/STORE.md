@@ -95,7 +95,7 @@ file names are timestamped and include the target, e.g. 2026-12-20-1430-username
 
 //PRIVATE BY DESIGN
 
->>> no doxxx server. the extension talks to doxxx-bridge, a native messaging host installed from the doxxx repository. Chrome launches it locally over stdio: no server, no open port. there is no doxxx backend to send anything to.
+>>> no doxxx server. the extension talks to doxxx-bridge, a native messaging host that comes with the engine you install. Chrome launches it locally over stdio: no server, no open port. there is no doxxx backend to send anything to.
 >>> to check a site, the engine on your computer has to ask that site: a scan sends the username, email or phone number to the sites it checks, from your own IP address or through Tor or your own proxies if you choose
 >>> avatars in the report tab are loaded from the sites that host them (off when using Tor or proxies)
 >>> nothing is collected by or sent to the developer
@@ -109,9 +109,11 @@ file names are timestamped and include the target, e.g. 2026-12-20-1430-username
 
 //BEFORE YOU SCAN
 
-1. install doxxx on the same machine (pip install doxxx, uv tool install doxxx, brew install legitbizXYZ/tap/doxxx, yay -S doxxx, or nix run)
-2. register the native host for this extension ID: doxxx-bridge install <extension-id> (add brave, edge, chromium or vivaldi for those browsers). Chrome, Chromium, Brave, Edge and Vivaldi are supported.
-3. open the extension settings (toolbar icon, then Settings) and press "Test bridge". it should report connected.
+1. right-click a username and scan it. the extension offers the doxxx engine for your Mac or Windows PC.
+2. open the download and click through. no admin password, no terminal.
+3. go back to the browser. it connects by itself and your scan starts.
+
+works in Chrome, Chromium, Brave, Edge and Vivaldi. on Linux, or if you live in a terminal: pip install doxxx, then doxxx-bridge install.
 
 the extension is a UI. the engine is yours.
 
@@ -184,17 +186,19 @@ This extension requires the companion open-source CLI "doxxx"
 because the scan runs entirely on the user's machine.
 
 To test it:
-1. Install the CLI: pip install doxxx
-2. Run: doxxx-bridge install <this extension's ID>
-3. Open the extension's options page (toolbar icon, then Settings) and press "Test bridge".
-   It should report "connected · doxxx <version> · python <version>".
-4. Select any username, email address or phone number on any page,
+1. Select any username, email address or phone number on any page,
    right-click it and choose "Scan ... with doxxx".
-5. The results tab streams hits and saves HTML + TXT reports to
+2. The results tab offers the engine installer for Mac or Windows. Download
+   and run it (signed, per-user, no admin rights). On Linux, expand
+   "I use the command line" and run the two commands shown.
+3. Return to the results tab. It connects within a few seconds and starts the
+   scan. The options page then reports "connected · doxxx <version>".
+4. The results tab streams hits and saves HTML + TXT reports to
    Downloads/doxxx-results/ when the scan finishes.
 
-Without the bridge the extension shows a notice explaining how to install it;
-it has no other behavior. Scans are HTTP requests from the user's machine to the
+Without the engine the extension shows a card with the download and checks
+every few seconds, while the tab is visible, whether the local engine answers.
+The installers are built from the public repository by GitHub Actions. Scans are HTTP requests from the user's machine to the
 public sites being checked; those sites receive the username, email or phone
 number being looked up. Nothing is sent to the developer.
 ```
@@ -242,10 +246,14 @@ Suggested promo text for the 440×280 tile:
 
 ## Release checklist
 
-- [ ] Bump `version` in `extension/manifest.json` (currently `0.1.0`).
-- [ ] Publish doxxx 1.8.0.0 to PyPI first: earlier releases have no `doxxx-bridge`, so the
-      reviewer steps above fail against them.
-- [ ] Zip only the runtime files, from inside `extension/`:
-      `zip -r ../doxxx-extension.zip manifest.json *.js *.html *.css icons/*.png`.
-- [ ] Confirm the published extension ID and re-run `doxxx-bridge install <published-id>` for users' instructions.
+- [ ] Set the same new version in `pyproject.toml`, `doxxx/version.json`, `flake.nix` and
+      `ENGINE_VERSION` in `extension/engine.js`. Raise `version` in `extension/manifest.json` too: the
+      store needs a higher number for every upload.
+- [ ] Push the tag and create the GitHub release as a **draft**.
+- [ ] Run the `Engine installers` workflow with that tag. It attaches the signed installers and
+      `SHA256SUMS`.
+- [ ] Publish the draft. PyPI publishing refuses to run if an installer is missing.
+- [ ] Check that all three `releases/latest/download/` links work.
+- [ ] Only then upload the extension, so it never offers an engine that can't be downloaded:
+      `zip -r ../doxxx-extension.zip manifest.json *.js *.html *.css icons/*.png` from `extension/`.
 - [ ] Keep `README.md` module counts in sync with the live tree before submitting.
