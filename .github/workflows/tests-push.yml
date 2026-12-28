@@ -56,6 +56,9 @@ jobs:
             --cov-report=xml:test-output/coverage.xml \
             --cov-report=term
 
+      - name: Run extension tests
+        run: node --test tests/extension/*.test.mjs
+
       - name: Upload test artifacts
         if: always()
         uses: actions/upload-artifact@v4
