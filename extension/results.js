@@ -15,6 +15,8 @@ const state = {
   started: false,
   done: false,
   stopped: false,
+  answered: false, // the engine has sent at least one message
+  resumed: false, // this scan already restarted after a missing engine
   hits: [],
   seen: new Set(),
   names: [],
@@ -134,13 +136,6 @@ function updateKindBadge() {
   badge.className = `kind ${state.kind}`;
 }
 
-function showNotice(title, bodyHtml) {
-  const notice = document.createElement("div");
-  notice.className = "notice";
-  notice.innerHTML = `<h2>${escapeHtml(title)}</h2>${bodyHtml}`;
-  document.querySelector("main").prepend(notice);
-}
-
 // Chrome keeps the bridge process alive for as long as the port is open.
 function closePort() {
   if (state.port) state.port.disconnect();
@@ -164,16 +159,23 @@ function fail(message) {
   endScan();
 }
 
-function hostMissingNotice(reason) {
-  const id = chrome.runtime.id;
-  showNotice(
-    "The local doxxx bridge isn't installed",
-    `<p>Chrome couldn't launch the native host <code>${HOST}</code>${
-      reason ? ` (<code>${escapeHtml(reason)}</code>)` : ""
-    }. With doxxx installed, run this once in a terminal and then press Rescan:</p>
-     <pre>doxxx-bridge install ${escapeHtml(id)}</pre>
-     <p>For a browser other than Chrome, add <code>chromium</code>, <code>brave</code>, <code>edge</code> or <code>vivaldi</code> at the end. If the command isn't found, install or update doxxx first: <code>pip install -U doxxx</code>.</p>`
-  );
+// Nothing answered. Show how to get or repair the engine, and start this scan
+// once it is there. Only once: an engine that answers a ping but dies on a scan
+// would otherwise restart forever.
+function engineUnavailable(message) {
+  const problem = engineProblem(message);
+  if (state.resumed) {
+    fail(`The doxxx engine stopped before the scan began${message ? `: ${message}` : "."}`);
+    return;
+  }
+  endScan();
+  setStatus("stopped", "waiting for the doxxx engine");
+  showEngineCard(document.querySelector("main"), problem, () => {
+    state.resumed = true;
+    $("stopBtn").disabled = false;
+    $("rescanBtn").disabled = true;
+    startScan();
+  });
 }
 
 async function init() {
@@ -237,12 +239,8 @@ function onDisconnect() {
   const message = error ? error.message : "";
   state.port = null;
   if (state.done || state.stopped) return;
-  if (/not found|failed to start/i.test(message)) {
-    hostMissingNotice(message);
-    fail("Native host not found.");
-  } else if (/forbidden/i.test(message)) {
-    hostMissingNotice(message);
-    fail("The host manifest doesn't allow this extension ID.");
+  if (!state.answered) {
+    engineUnavailable(message);
   } else {
     fail(`The bridge disconnected${message ? `: ${message}` : " unexpectedly"}.`);
   }
@@ -259,6 +257,7 @@ function addHits(hits) {
 
 function onMessage(message) {
   if (message.id && state.job && message.id !== state.job.id) return;
+  state.answered = true;
   if (message.truncated) state.truncated = true;
   switch (message.type) {
     case "started":
@@ -329,6 +328,10 @@ function finish(message) {
     state.autoSaved = true;
     saveReports(["html", "txt"]);
   }
+
+  pingEngine()
+    .then((pong) => showEngineUpdate(document.querySelector("main"), pong.version))
+    .catch(() => {});
 }
 
 function updateStats(serverElapsed) {

@@ -756,3 +756,69 @@ body.history-mode #backBtn {
   overflow: auto;
   font-size: 12px;
 }
+
+.engine-card,
+.engine-update {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.engine-card h2 {
+  color: var(--mint);
+}
+
+.engine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 16px 0;
+}
+
+.engine-download {
+  background: var(--emerald);
+  color: #04110c;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.engine-wait {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.engine-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+  animation: engine-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes engine-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .engine-pulse {
+    animation: none;
+  }
+}
+
+.engine-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.engine-cli summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+}
