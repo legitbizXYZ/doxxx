@@ -3,7 +3,7 @@
 
 // The engine release this extension was built with. Chrome updates the extension
 // by itself, so an older engine can be spotted without asking any server.
-const ENGINE_VERSION = "1.8.0.0";
+const ENGINE_VERSION = "1.9.0.0";
 const DOWNLOAD_BASE = "https://github.com/legitbizXYZ/doxxx/releases/latest/download/";
 const DOWNLOAD_PAGE = "https://research.legitbiz.xyz/tools/doxxx";
 
