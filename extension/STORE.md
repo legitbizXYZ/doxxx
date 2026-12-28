@@ -254,6 +254,8 @@ Suggested promo text for the 440×280 tile:
       `SHA256SUMS`.
 - [ ] Publish the draft. PyPI publishing refuses to run if an installer is missing.
 - [ ] Check that all three `releases/latest/download/` links work.
+- [ ] For 1.9.0.0 only: put the installer instructions back in `README.md` and `extension/README.md`
+      (`git show 5707979:README.md` and `git show 5707979:extension/README.md` have the text).
 - [ ] Only then upload the extension, so it never offers an engine that can't be downloaded:
       `zip -r ../doxxx-extension.zip manifest.json *.js *.html *.css icons/*.png` from `extension/`.
 - [ ] Keep `README.md` module counts in sync with the live tree before submitting.
