@@ -141,6 +141,9 @@ password. The first implementation task is a throwaway package tested on current
 prompts, use a signed and notarized `.app` in a `.dmg` that performs the same per-user install.
 The rest of the design is unaffected.
 
+**Result (2026-12-28, macOS 27.3):** an unsigned home-folder test package installed from Finder
+without asking for a password.
+
 ### Windows
 
 - An Inno Setup installer with `PrivilegesRequired=lowest`, so there is no UAC prompt.
@@ -151,6 +154,9 @@ The rest of the design is unaffected.
 **Check first:** Chrome's documentation does not say whether a `.cmd` launcher is supported. Test
 that framed binary messages pass through it and no console window appears. If either fails, use a
 small signed `.exe` launcher.
+
+**Result (2026-12-28):** binary messages pass through the `.cmd` launcher on GitHub's Windows
+runner. The console window still needs a look on a real PC with Chrome.
 
 ### Both
 
