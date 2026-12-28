@@ -64,3 +64,29 @@ def test_every_target_is_pinned():
     for target in pins["targets"].values():
         assert target["url"].startswith("https://github.com/astral-sh/python-build-standalone/")
         assert re.fullmatch(r"[0-9a-f]{64}", target["sha256"])
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS package script")
+@pytest.mark.parametrize("home", ["plain", "Zoë & co"])
+def test_mac_upgrade_stops_only_the_engine_it_replaces(tmp_path, home):
+    import subprocess
+
+    def start(folder):
+        program = folder / "python/bin/python3"
+        program.parent.mkdir(parents=True)
+        program.symlink_to("/bin/sleep")  # macOS kills copies of its own programs
+        return subprocess.Popen([program, "30"])
+
+    engine = tmp_path / home / "Library/Application Support/doxxx"
+    old, other = start(engine), start(tmp_path / "homebrew")
+    try:
+        subprocess.run(
+            [INSTALLER / "macos/scripts/preinstall", "pkg", tmp_path / home, "/", "/"],
+            check=True, env={"PATH": "/usr/bin:/bin"},
+        )
+        assert old.wait(timeout=5) == -15
+        assert other.poll() is None
+        assert not (engine / "python").exists()
+    finally:
+        old.kill()
+        other.kill()
