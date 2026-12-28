@@ -90,3 +90,50 @@ def test_mac_upgrade_stops_only_the_engine_it_replaces(tmp_path, home):
     finally:
         old.kill()
         other.kill()
+
+
+def test_workflow_reads_the_version_when_python_prints_crlf(tmp_path):
+    """Git Bash keeps the carriage return that Python prints on Windows."""
+    import subprocess
+    import textwrap
+
+    workflow = (INSTALLER.parent.parent / ".github/workflows/installers.yml").read_text()
+    step = workflow.split("- name: Read the version\n")[1].split("- name:")[0]
+    script = textwrap.dedent(step.split("run: |\n")[1])
+    uv = tmp_path / "uv"
+    uv.write_text("#!/bin/sh\nprintf '1.9.0.0\\r\\n'\n")
+    uv.chmod(0o755)
+    env_file = tmp_path / "env"
+    subprocess.run(
+        ["bash", "-e", "-c", script], check=True,
+        env={"PATH": f"{tmp_path}:/usr/bin:/bin", "SIGNED": "true", "TAG": "v1.9.0.0",
+             "GITHUB_ENV": str(env_file)},
+    )
+    assert env_file.read_bytes() == b"VERSION=1.9.0.0\n"
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS uninstaller")
+@pytest.mark.parametrize("damage", ["engine crashes", "python is gone"])
+def test_mac_uninstaller_removes_a_damaged_engine(tmp_path, damage):
+    import shutil
+    import subprocess
+
+    engine = tmp_path / "Library/Application Support/doxxx"
+    engine.mkdir(parents=True)
+    launcher = engine / "doxxx-bridge"
+    launcher.write_text("#!/bin/sh\nexit 1\n")
+    launcher.chmod(0o755)
+    if damage == "engine crashes":
+        (engine / "python/bin").mkdir(parents=True)
+    hosts = tmp_path / "Library/Application Support/Google/Chrome/NativeMessagingHosts"
+    hosts.mkdir(parents=True)
+    uninstaller = tmp_path / "Uninstall doxxx.command"
+    shutil.copy(INSTALLER / "macos/Uninstall doxxx.command", uninstaller)
+
+    done = subprocess.run(
+        [uninstaller], env={"PATH": "/usr/bin:/bin", "HOME": str(tmp_path)},
+        capture_output=True, text=True,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not engine.exists() and not uninstaller.exists()
+    assert "couldn't disconnect" in done.stdout

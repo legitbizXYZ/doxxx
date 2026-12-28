@@ -55,7 +55,7 @@ jobs:
         env:
           TAG: ${{ inputs.tag }}
         run: |
-          version=$(uv run --no-project python -c "import json; print(json.load(open('doxxx/version.json'))['version'])")
+          version=$(uv run --no-project python -c "import json; print(json.load(open('doxxx/version.json'))['version'])" | tr -d '\r')
           if [[ $SIGNED == true && $TAG != "v$version" ]]; then
             echo "tag $TAG doesn't match version $version" >&2
             exit 1
@@ -143,6 +143,12 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      # Signing itself only runs for releases, so prove the calls here first.
+      - name: Test the signing scripts
+        if: runner.os == 'Windows' && env.SIGNED != 'true'
+        shell: pwsh
+        run: packaging\installer\windows\check-signing.ps1 build\bundle
+
       - name: Build the installer
         if: runner.os == 'Windows'
         shell: pwsh
@@ -156,9 +162,7 @@ jobs:
           $options = @("/DVersion=$env:VERSION", "/DBundle=$PWD\build\bundle", "/O$PWD\build\out")
           if ($env:SIGNED -eq 'true') {
             Install-Module ArtifactSigning -RequiredVersion 0.1.22 -Force -Repository PSGallery
-            $unsigned = Get-ChildItem build\bundle -Recurse -Include *.exe, *.dll, *.pyd |
-              Where-Object { (Get-AuthenticodeSignature $_).Status -eq 'NotSigned' }
-            if ($unsigned) { & $sign @($unsigned.FullName) }
+            packaging\installer\windows\sign-bundle.ps1 build\bundle
             # $q is a quote and $f the file, filled in by Inno Setup.
             $options += '/DSign', "/Ssigntool=pwsh -NoProfile -File `$q$sign`$q `$f"
           }

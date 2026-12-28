@@ -10,9 +10,9 @@ const DOWNLOAD_PAGE = "https://research.legitbiz.xyz/tools/doxxx";
 const ENGINE_DOWNLOADS = {
   "mac/arm64": ["Download for Mac", "doxxx-mac-arm64.pkg"],
   "mac/x86-64": ["Download for Mac", "doxxx-mac-x64.pkg"],
-  "win/x86-64": ["Download for Windows", "doxxx-windows-x64.exe"],
-  // Windows on ARM runs x64 programs.
-  "win/arm64": ["Download for Windows", "doxxx-windows-x64.exe"],
+  // One file: ARM PCs run it too, and 32-bit Chrome is often on a 64-bit PC. The
+  // installer turns away a PC that can't run it.
+  win: ["Download for Windows", "doxxx-windows-x64.exe"],
 };
 
 const ENGINE_CARDS = {
@@ -28,7 +28,7 @@ const ENGINE_CARDS = {
 };
 
 function engineDownload({ os, arch }) {
-  const found = ENGINE_DOWNLOADS[`${os}/${arch}`];
+  const found = ENGINE_DOWNLOADS[`${os}/${arch}`] || ENGINE_DOWNLOADS[os];
   return found ? { label: found[0], url: DOWNLOAD_BASE + found[1] } : null;
 }
 
@@ -65,8 +65,11 @@ function pingEngine() {
 }
 
 // Pings until the engine answers, then calls onReady once. A hidden page waits,
-// and checks the moment it is shown again.
-function waitForEngine(onReady, { ping = pingEngine, intervalMs = 3000, doc = document } = {}) {
+// and checks the moment it is shown again. onFailure gets each failed check's reason.
+function waitForEngine(
+  onReady,
+  { onFailure = () => {}, ping = pingEngine, intervalMs = 3000, doc = document } = {}
+) {
   let timer = null;
   let pinging = false;
   let stopped = false;
@@ -75,13 +78,17 @@ function waitForEngine(onReady, { ping = pingEngine, intervalMs = 3000, doc = do
     clearTimeout(timer);
     if (stopped || pinging || doc.hidden) return;
     pinging = true;
-    const pong = await ping().catch(() => null);
+    let reason = "";
+    const pong = await ping().catch((error) => {
+      reason = error.message;
+    });
     pinging = false;
     if (stopped) return;
     if (pong) {
       stop();
       onReady(pong);
     } else {
+      onFailure(reason);
       timer = setTimeout(check, intervalMs);
     }
   }
@@ -125,12 +132,18 @@ function commandLineSteps(open) {
 // Replaces any earlier card in `container`, and removes itself once connected.
 async function showEngineCard(container, problem, onReady) {
   const download = engineDownload(await chrome.runtime.getPlatformInfo());
-  const [title, text] = ENGINE_CARDS[problem];
+  const title = element("h2");
+  const text = element("p");
+  // Installing can turn "missing" into another problem, so the words keep up.
+  const describe = (current) => {
+    [title.textContent, text.textContent] = ENGINE_CARDS[current];
+  };
+  describe(problem);
   const card = element(
     "section",
     { className: "notice engine-card" },
-    element("h2", { textContent: title }),
-    element("p", { textContent: text })
+    title,
+    text
   );
   if (download) {
     card.append(
@@ -162,10 +175,13 @@ async function showEngineCard(container, problem, onReady) {
 
   container.querySelector(".engine-card")?.remove();
   container.prepend(card);
-  waitForEngine((pong) => {
-    card.remove();
-    onReady(pong);
-  });
+  waitForEngine(
+    (pong) => {
+      card.remove();
+      onReady(pong);
+    },
+    { onFailure: (reason) => describe(engineProblem(reason)) }
+  );
 }
 
 // One dismissible line, shown until dismissed or until the next engine release.

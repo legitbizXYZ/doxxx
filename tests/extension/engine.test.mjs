@@ -27,7 +27,8 @@ test("the download matches the computer", () => {
   assert.equal(url("mac", "x86-64"), `${BASE}doxxx-mac-x64.pkg`);
   assert.equal(url("win", "x86-64"), `${BASE}doxxx-windows-x64.exe`);
   assert.equal(url("win", "arm64"), `${BASE}doxxx-windows-x64.exe`);
-  assert.equal(url("win", "x86-32"), undefined);
+  // 32-bit Chrome reports its own type, even on a 64-bit PC.
+  assert.equal(url("win", "x86-32"), `${BASE}doxxx-windows-x64.exe`);
   assert.equal(url("linux", "x86-64"), undefined);
 });
 
@@ -83,7 +84,7 @@ test("a ping rejects with Chrome's reason", async () => {
   await assert.rejects(reply, /Native host has exited/);
 });
 
-function setup(hidden = false) {
+function setup(hidden = false, options = {}) {
   const timers = new Map();
   let next = 1;
   const doc = {
@@ -100,7 +101,7 @@ function setup(hidden = false) {
   const pings = [];
   const ping = () => new Promise((resolve, reject) => pings.push({ resolve, reject }));
   const ready = [];
-  const stop = waitForEngine((pong) => ready.push(pong), { ping, doc });
+  const stop = waitForEngine((pong) => ready.push(pong), { ping, doc, ...options });
   const settle = () => new Promise((resolve) => setImmediate(resolve));
   const tick = () => { for (const [id, t] of [...timers]) { timers.delete(id); t.f(); } };
   return { doc, pings, ready, stop, settle, tick, timers };
@@ -149,4 +150,23 @@ test("stopping ignores a reply that arrives later", async () => {
   w.tick();
   assert.equal(w.ready.length, 0);
   assert.equal(w.pings.length, 1);
+});
+
+test("each failed check reports its reason, so the card can change", async () => {
+  const reasons = [];
+  const w = setup(false, { onFailure: (message) => reasons.push(message) });
+  w.pings[0].reject(new Error("Specified native messaging host not found."));
+  await w.settle();
+  w.tick();
+  w.pings[1].reject(new Error("Native host has exited."));
+  await w.settle();
+  assert.deepEqual(reasons, [
+    "Specified native messaging host not found.",
+    "Native host has exited.",
+  ]);
+  w.tick();
+  w.stop();
+  w.pings[2].reject(new Error("late"));
+  await w.settle();
+  assert.equal(reasons.length, 2);
 });

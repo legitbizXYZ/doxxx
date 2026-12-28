@@ -3,12 +3,15 @@
 set -eu
 engine="$HOME/Library/Application Support/doxxx"
 
-if [ ! -x "$engine/doxxx-bridge" ] || [ ! -d "$engine/python" ]; then
+if [ ! -e "$engine/doxxx-bridge" ] && [ ! -d "$engine/python" ]; then
   echo "No doxxx engine found in $engine. Nothing was removed."
   exit 1
 fi
 
-"$engine/doxxx-bridge" uninstall
+# A damaged engine must still be removable. The entry it leaves behind points at
+# nothing, so the browser just reports the engine as missing.
+"$engine/doxxx-bridge" uninstall ||
+  echo "The engine is damaged and couldn't disconnect from your browsers. Removing it anyway."
 # ps escapes accented folder names outside a UTF-8 locale.
 LC_ALL=en_US.UTF-8 /bin/ps -axo pid=,comm= | while read -r pid program; do
   case $program in
