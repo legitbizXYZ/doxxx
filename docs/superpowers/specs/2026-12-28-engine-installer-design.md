@@ -101,8 +101,8 @@ The options page shows the same card when the engine is missing. The terminal st
   compile about 3,000 modules.
 - **User data:** settings and saved proxies stay in `~/.config/doxxx/`, shared with any CLI install.
 
-Expected size: not measured. The local `doxxx/` folder is 63 MB on disk including caches, before
-Python and dependencies. The first build records the real number.
+Size: the Mac arm64 package is a 41 MB download and about 160 MB installed (measured 2026-12-28,
+unsigned).
 
 ## 6. Changes to `doxxx-bridge`
 
