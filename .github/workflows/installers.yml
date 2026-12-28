@@ -24,6 +24,7 @@ jobs:
   build:
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45 # signed builds also wait for Apple's notary service
     environment: ${{ github.event_name == 'workflow_dispatch' && 'installer-signing' || '' }}
     permissions:
       contents: read
@@ -78,8 +79,8 @@ jobs:
         run: |
           # conftest.py needs doxxx's dependencies; these tests don't.
           uv run --no-project --with pytest pytest -q --noconftest tests/test_installer_bundle.py
-          command -v shellcheck >/dev/null || brew install --quiet shellcheck
-          shellcheck packaging/installer/macos/*.sh packaging/installer/macos/*.command packaging/installer/macos/scripts/*
+          # Not from Homebrew: on Intel Macs it compiles everything from source.
+          uvx --from shellcheck-py==0.12.0.1 shellcheck packaging/installer/macos/*.sh packaging/installer/macos/*.command packaging/installer/macos/scripts/*
 
       # ---- macOS ----
       - name: Load the Apple certificates
