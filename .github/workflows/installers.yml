@@ -76,7 +76,8 @@ jobs:
       - name: Test the package scripts
         if: runner.os == 'macOS'
         run: |
-          uv run --no-project --with pytest pytest -q tests/test_installer_bundle.py
+          # conftest.py needs doxxx's dependencies; these tests don't.
+          uv run --no-project --with pytest pytest -q --noconftest tests/test_installer_bundle.py
           command -v shellcheck >/dev/null || brew install --quiet shellcheck
           shellcheck packaging/installer/macos/*.sh packaging/installer/macos/*.command packaging/installer/macos/scripts/*
 
