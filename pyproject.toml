@@ -9,7 +9,7 @@ description = "local-first OSINT in one CLI. usernames, emails, phones — 3,034
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [
-  {name = "Kaif", email = "kaifcodec@gmail.com"}
+  {name = "legit{biz} —research", email = "research@legitbiz.xyz"}
 ]
 maintainers = [
   {name = "legit{biz} —research", email = "research@legitbiz.xyz"}
