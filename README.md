@@ -111,19 +111,19 @@ installing `doxxx` registers four binaries on your `PATH`:
 
 ### browser extension
 
-right-click a username, email or phone number on any page and scan it from your own machine. no terminal needed:
+right-click a username, email or phone number on any page and scan it from your own machine:
 
 1. add [doxxx from the Chrome Web Store](https://chromewebstore.google.com/detail/kjicfaknpcanlhbifmogmcoaocipeggk) (Chrome, Brave, Edge, Vivaldi or Chromium).
-2. install the engine: [Mac, Apple silicon](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-mac-arm64.pkg) · [Mac, Intel](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-mac-x64.pkg) · [Windows](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-windows-x64.exe). the extension connects by itself.
-
-already have the CLI? connect it instead:
+2. install the engine and connect it to the extension:
 
 ```bash
-doxxx-bridge install                         # Chrome
-doxxx-bridge install --detected              # every supported browser found
+pip install doxxx
+doxxx-bridge install kjicfaknpcanlhbifmogmcoaocipeggk    # Chrome; for another browser add brave, edge, vivaldi or chromium
 ```
 
-details, uninstall steps and unpacked builds: [extension/README.md](extension/README.md).
+one-click installers for Mac and Windows are coming in 1.9.0.0.
+
+details and unpacked builds: [extension/README.md](extension/README.md).
 
 ---
 

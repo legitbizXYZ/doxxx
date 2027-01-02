@@ -18,43 +18,16 @@ selection ──right click──▶ extension ──native messaging──▶ d
 ## Install
 
 1. Add [doxxx from the Chrome Web Store](https://chromewebstore.google.com/detail/kjicfaknpcanlhbifmogmcoaocipeggk).
-2. Install the engine that does the scanning. The extension offers the right download, or pick one:
+2. Install the engine that does the scanning, then connect it to the extension:
 
-   | computer | download |
-   | --- | --- |
-   | Mac with Apple silicon | [doxxx-mac-arm64.pkg](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-mac-arm64.pkg) |
-   | Mac with Intel | [doxxx-mac-x64.pkg](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-mac-x64.pkg) |
-   | Windows 10 or 11 | [doxxx-windows-x64.exe](https://github.com/legitbizXYZ/doxxx/releases/latest/download/doxxx-windows-x64.exe) |
-   | Linux | use the command line, below |
+   ```bash
+   pip install doxxx                            # or: uv tool install doxxx / brew install legitbizXYZ/tap/doxxx
+   doxxx-bridge install kjicfaknpcanlhbifmogmcoaocipeggk          # Chrome
+   doxxx-bridge install kjicfaknpcanlhbifmogmcoaocipeggk brave    # or chromium, edge, vivaldi
+   ```
 
-3. Go back to the browser. The extension connects by itself and starts the scan that was waiting.
-
-The engine installs for your account only and needs no admin rights. It carries its own copy of
-Python and connects Chrome, Chromium, Brave, Edge and Vivaldi, whichever you have. If you add a
-browser later, run the installer again. Checksums are in `SHA256SUMS` on the
-[release page](https://github.com/legitbizXYZ/doxxx/releases/latest).
-
-**Windows may show a SmartScreen warning**, because each release is new to it. The publisher shown
-should be legit{biz}'s signing name. If it says "Unknown publisher", don't run the file: download it
-again from the release page.
-
-**Updates:** the extension shows a line when a newer engine is out. Run the new installer over the
-old one.
-
-**Uninstall:** on a Mac, open `Uninstall doxxx` in the Applications folder inside your home folder.
-On Windows, use Settings → Apps. Settings in `~/.config/doxxx` and saved reports are kept.
-
-### With the command line
-
-```bash
-pip install doxxx                            # or: uv tool install doxxx / brew install legitbizXYZ/tap/doxxx
-doxxx-bridge install                         # Chrome
-doxxx-bridge install --detected              # every supported browser found
-doxxx-bridge uninstall                       # remove what this installation registered
-```
-
-This works on macOS, Linux and Windows and needs no admin rights. The last install wins: running
-this after the engine installer points the browser at your CLI, and the reverse.
+This works on macOS, Linux and Windows and needs no admin rights. One-click installers for Mac and
+Windows, which need no command line, are coming in 1.9.0.0.
 
 ### From a clone
 
@@ -186,12 +159,11 @@ packaging/installer/ builds the Mac and Windows engine installers
 
 ## Troubleshooting
 
-- **"get the doxxx engine" although it's installed** — this browser isn't connected yet. Run the
-  engine installer again, or `doxxx-bridge install --detected` with the CLI.
+- **"get the doxxx engine" although it's installed** — this browser isn't connected yet. Run
+  `doxxx-bridge install kjicfaknpcanlhbifmogmcoaocipeggk`, adding the browser's name if it isn't Chrome.
 - **"the engine is linked to another copy of this extension"** — the registration names a different
-  extension ID. The installer connects the Chrome Web Store version; for an unpacked one, run
-  `doxxx-bridge install <extension-id>`.
-- **"the engine didn't start"** — reinstall it. With the CLI, `doxxx-bridge` must run in the Python
+  extension ID. Run `doxxx-bridge install <extension-id>` with the ID of the copy you use.
+- **"the engine didn't start"** — reinstall it. `doxxx-bridge` must run in the Python
   environment where `doxxx` is installed.
 - **Chrome doesn't see the manifest after install** — fully quit and reopen the browser, or
   reload the extension on `chrome://extensions`.
