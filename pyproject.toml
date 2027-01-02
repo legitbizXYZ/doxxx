@@ -4,12 +4,12 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "doxxx"
-version = "1.8.0.0"
+version = "1.8.0.1"
 description = "local-first OSINT in one CLI. usernames, emails, phones — 3,034 modules, recursive pivots, MCP for your agents. {zero keys} {zero telemetry} {zero rent}"
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [
-  {name = "Kaif", email = "kaifcodec@gmail.com"}
+  {name = "legit{biz} —research", email = "research@legitbiz.xyz"}
 ]
 maintainers = [
   {name = "legit{biz} —research", email = "research@legitbiz.xyz"}

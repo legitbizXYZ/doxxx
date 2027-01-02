@@ -21,7 +21,7 @@
       in {
         default = pkgs.python312Packages.buildPythonApplication {
           pname = "doxxx";
-          version = "1.8.0.0";
+          version = "1.8.0.1";
 
           src = self;
 
